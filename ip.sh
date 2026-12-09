@@ -1,5 +1,5 @@
 #!/bin/bash
-script_version="v2026-11-27"
+script_version="v2026-12-09"
 check_bash(){
 if ((BASH_VERSINFO[0]<4));then
 echo "ERROR: Bash version is lower than 4.0!"
@@ -221,6 +221,7 @@ smedia[org]="$Back_Yellow$Font_White NF.Only $Font_Suffix"
 smedia[web]="$Back_Yellow$Font_White WebOnly $Font_Suffix"
 smedia[app]="$Back_Yellow$Font_White APPOnly $Font_Suffix"
 smedia[idc]="  $Back_Yellow$Font_White IDC $Font_Suffix  "
+smedia[limited]="$Back_Yellow$Font_White Limited $Font_Suffix"
 smedia[native]="$Back_Green$Font_White Native $Font_Suffix "
 smedia[dns]="$Back_Yellow$Font_White ViaDNS $Font_Suffix "
 smedia[nodata]="         "
@@ -346,6 +347,7 @@ smedia[org]="$Back_Yellow$Font_White 仅自制 $Font_Suffix "
 smedia[web]="$Back_Yellow$Font_White 仅网页 $Font_Suffix "
 smedia[app]=" $Back_Yellow$Font_White 仅APP $Font_Suffix "
 smedia[idc]=" $Back_Yellow$Font_White 机房 $Font_Suffix  "
+smedia[limited]="$Back_Yellow$Font_White 受约束 $Font_Suffix "
 smedia[native]=" $Back_Green$Font_White 原生 $Font_Suffix  "
 smedia[dns]="  $Back_Yellow$Font_White DNS $Font_Suffix  "
 smedia[nodata]="         "
@@ -1587,28 +1589,32 @@ return
 fi
 fi
 resp=$(curl $useNIC $usePROXY -$1 -fsL --http2 --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36" -H 'Accept: */*' -H 'Accept-Language: zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7' -H 'Accept-Encoding: gzip, deflate, br, zstd' -H 'Referer: https://www.reddit.com/' -H 'Origin: https://www.reddit.com' -H 'Sec-CH-UA: "Google Chrome";v="136", "Chromium";v="136", "Not.A/Brand";v="99"' -H 'Sec-CH-UA-Mobile: ?0' -H 'Sec-CH-UA-Platform: "Windows"' -H 'Sec-Fetch-Dest: empty' -H 'Sec-Fetch-Mode: cors' -H 'Sec-Fetch-Site: same-origin' -H 'Priority: u=1, i' -H 'Connection: keep-alive' --compressed --max-time 10 $resolve_opt --write-out '\n%{http_code}' "https://www.reddit.com/svc/shreddit/reddit-chat")
-http_code=$(printf '%s' "$resp"|tail -n 1|tr -d '\r')
+http_code1=$(printf '%s' "$resp"|tail -n 1|tr -d '\r')
+if [ "$http_code1" != "200" ];then
+resp=$(curl $useNIC $usePROXY -$1 -fsL --http2 --tlsv1.3 --tls-max 1.3 --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36" -H 'Accept: */*' -H 'Accept-Language: zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7' -H 'Accept-Encoding: gzip, deflate, br, zstd' -H 'Referer: https://www.reddit.com/' -H 'Origin: https://www.reddit.com' -H 'Sec-CH-UA: "Google Chrome";v="136", "Chromium";v="136", "Not.A/Brand";v="99"' -H 'Sec-CH-UA-Mobile: ?0' -H 'Sec-CH-UA-Platform: "Windows"' -H 'Sec-Fetch-Dest: empty' -H 'Sec-Fetch-Mode: cors' -H 'Sec-Fetch-Site: same-origin' -H 'Priority: u=1, i' -H 'Connection: keep-alive' --compressed --max-time 10 $resolve_opt --write-out '\n%{http_code}' "https://www.reddit.com/svc/shreddit/reddit-chat")
+http_code2=$(printf '%s' "$resp"|tail -n 1|tr -d '\r')
+fi
 html=$(printf '%s' "$resp"|sed '$d')
-if [ "$http_code" = "200" ];then
+if [[ $http_code1 == "200" || $http_code2 == "200" ]];then
 region=$(grep -oE 'country="[^"]+"' <<<"$html"|sed -n 's/^country="\([^"]*\)"$/\1/p'|grep -m1 .)
 fi
-case "$http_code" in
-000)reddit[ustatus]="${smedia[bad]}"
-reddit[uregion]="${smedia[nodata]}"
-reddit[utype]="${smedia[nodata]}"
-;;
-403)reddit[ustatus]="${smedia[no]}"
-reddit[uregion]="${smedia[nodata]}"
-reddit[utype]="${smedia[nodata]}"
-;;
-200)reddit[ustatus]="${smedia[yes]}"
+if [ "$http_code1" = "200" ];then
+reddit[ustatus]="${smedia[yes]}"
 reddit[uregion]="  [$region]   "
 reddit[utype]="$resultunlocktype"
-;;
-*)reddit[ustatus]="${smedia[bad]}"
+elif [ "$http_code2" = "200" ];then
+reddit[ustatus]="${smedia[limited]}"
+reddit[uregion]="  [$region]   "
+reddit[utype]="$resultunlocktype"
+elif [ "$http_code2" = "403" ];then
+reddit[ustatus]="${smedia[no]}"
 reddit[uregion]="${smedia[nodata]}"
 reddit[utype]="${smedia[nodata]}"
-esac
+else
+reddit[ustatus]="${smedia[bad]}"
+reddit[uregion]="${smedia[nodata]}"
+reddit[utype]="${smedia[nodata]}"
+fi
 }
 function OpenAITest(){
 local temp_info="$Font_Cyan$Font_B${sinfo[ai]}${Font_I}ChatGPT $Font_Suffix"
