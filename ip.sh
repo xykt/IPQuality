@@ -1,5 +1,15 @@
 #!/bin/bash
-script_version="v2026-12-09"
+# ==============================================================================
+# Project:   IPQuality (https://github.com/xykt/IPQuality)
+# Copyright: (C) 2024-2026 xykt (https://github.com/xykt)
+# License:   XYKT Network Copyleft and Sponsorship Preservation License v1.0
+#            (XYCS-1.0) - See LICENSE file in the project root for full terms.
+# MANDATORY NOTICE:
+# Any redistribution or derivative work MUST remain licensed under XYCS-1.0,
+# strictly preserve all latest sponsor ANSI displays (content, styling, timing,
+# and dimensions) verbatim, and display the Original Project URL in all reports.
+# ==============================================================================
+script_version="v2026-12-12"
 check_bash(){
 if ((BASH_VERSINFO[0]<4));then
 echo "ERROR: Bash version is lower than 4.0!"
