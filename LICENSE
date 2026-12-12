@@ -1,661 +1,586 @@
-                    GNU AFFERO GENERAL PUBLIC LICENSE
-                       Version 3, 19 November 2007
-
- Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
- Everyone is permitted to copy and distribute verbatim copies
- of this license document, but changing it is not allowed.
-
-                            Preamble
-
-  The GNU Affero General Public License is a free, copyleft license for
-software and other kinds of works, specifically designed to ensure
-cooperation with the community in the case of network server software.
-
-  The licenses for most software and other practical works are designed
-to take away your freedom to share and change the works.  By contrast,
-our General Public Licenses are intended to guarantee your freedom to
-share and change all versions of a program--to make sure it remains free
-software for all its users.
-
-  When we speak of free software, we are referring to freedom, not
-price.  Our General Public Licenses are designed to make sure that you
-have the freedom to distribute copies of free software (and charge for
-them if you wish), that you receive source code or can get it if you
-want it, that you can change the software or use pieces of it in new
-free programs, and that you know you can do these things.
-
-  Developers that use our General Public Licenses protect your rights
-with two steps: (1) assert copyright on the software, and (2) offer
-you this License which gives you legal permission to copy, distribute
-and/or modify the software.
-
-  A secondary benefit of defending all users' freedom is that
-improvements made in alternate versions of the program, if they
-receive widespread use, become available for other developers to
-incorporate.  Many developers of free software are heartened and
-encouraged by the resulting cooperation.  However, in the case of
-software used on network servers, this result may fail to come about.
-The GNU General Public License permits making a modified version and
-letting the public access it on a server without ever releasing its
-source code to the public.
-
-  The GNU Affero General Public License is designed specifically to
-ensure that, in such cases, the modified source code becomes available
-to the community.  It requires the operator of a network server to
-provide the source code of the modified version running there to the
-users of that server.  Therefore, public use of a modified version, on
-a publicly accessible server, gives the public access to the source
-code of the modified version.
-
-  An older license, called the Affero General Public License and
-published by Affero, was designed to accomplish similar goals.  This is
-a different license, not a version of the Affero GPL, but Affero has
-released a new version of the Affero GPL which permits relicensing under
-this license.
-
-  The precise terms and conditions for copying, distribution and
-modification follow.
-
-                       TERMS AND CONDITIONS
-
-  0. Definitions.
-
-  "This License" refers to version 3 of the GNU Affero General Public License.
-
-  "Copyright" also means copyright-like laws that apply to other kinds of
-works, such as semiconductor masks.
-
-  "The Program" refers to any copyrightable work licensed under this
-License.  Each licensee is addressed as "you".  "Licensees" and
-"recipients" may be individuals or organizations.
-
-  To "modify" a work means to copy from or adapt all or part of the work
-in a fashion requiring copyright permission, other than the making of an
-exact copy.  The resulting work is called a "modified version" of the
-earlier work or a work "based on" the earlier work.
-
-  A "covered work" means either the unmodified Program or a work based
-on the Program.
-
-  To "propagate" a work means to do anything with it that, without
-permission, would make you directly or secondarily liable for
-infringement under applicable copyright law, except executing it on a
-computer or modifying a private copy.  Propagation includes copying,
-distribution (with or without modification), making available to the
-public, and in some countries other activities as well.
-
-  To "convey" a work means any kind of propagation that enables other
-parties to make or receive copies.  Mere interaction with a user through
-a computer network, with no transfer of a copy, is not conveying.
-
-  An interactive user interface displays "Appropriate Legal Notices"
-to the extent that it includes a convenient and prominently visible
-feature that (1) displays an appropriate copyright notice, and (2)
-tells the user that there is no warranty for the work (except to the
-extent that warranties are provided), that licensees may convey the
-work under this License, and how to view a copy of this License.  If
-the interface presents a list of user commands or options, such as a
-menu, a prominent item in the list meets this criterion.
-
-  1. Source Code.
-
-  The "source code" for a work means the preferred form of the work
-for making modifications to it.  "Object code" means any non-source
-form of a work.
-
-  A "Standard Interface" means an interface that either is an official
-standard defined by a recognized standards body, or, in the case of
-interfaces specified for a particular programming language, one that
-is widely used among developers working in that language.
-
-  The "System Libraries" of an executable work include anything, other
-than the work as a whole, that (a) is included in the normal form of
-packaging a Major Component, but which is not part of that Major
-Component, and (b) serves only to enable use of the work with that
-Major Component, or to implement a Standard Interface for which an
-implementation is available to the public in source code form.  A
-"Major Component", in this context, means a major essential component
-(kernel, window system, and so on) of the specific operating system
-(if any) on which the executable work runs, or a compiler used to
-produce the work, or an object code interpreter used to run it.
-
-  The "Corresponding Source" for a work in object code form means all
-the source code needed to generate, install, and (for an executable
-work) run the object code and to modify the work, including scripts to
-control those activities.  However, it does not include the work's
-System Libraries, or general-purpose tools or generally available free
-programs which are used unmodified in performing those activities but
-which are not part of the work.  For example, Corresponding Source
-includes interface definition files associated with source files for
-the work, and the source code for shared libraries and dynamically
-linked subprograms that the work is specifically designed to require,
-such as by intimate data communication or control flow between those
-subprograms and other parts of the work.
-
-  The Corresponding Source need not include anything that users
-can regenerate automatically from other parts of the Corresponding
-Source.
-
-  The Corresponding Source for a work in source code form is that
-same work.
-
-  2. Basic Permissions.
-
-  All rights granted under this License are granted for the term of
-copyright on the Program, and are irrevocable provided the stated
-conditions are met.  This License explicitly affirms your unlimited
-permission to run the unmodified Program.  The output from running a
-covered work is covered by this License only if the output, given its
-content, constitutes a covered work.  This License acknowledges your
-rights of fair use or other equivalent, as provided by copyright law.
-
-  You may make, run and propagate covered works that you do not
-convey, without conditions so long as your license otherwise remains
-in force.  You may convey covered works to others for the sole purpose
-of having them make modifications exclusively for you, or provide you
-with facilities for running those works, provided that you comply with
-the terms of this License in conveying all material for which you do
-not control copyright.  Those thus making or running the covered works
-for you must do so exclusively on your behalf, under your direction
-and control, on terms that prohibit them from making any copies of
-your copyrighted material outside their relationship with you.
-
-  Conveying under any other circumstances is permitted solely under
-the conditions stated below.  Sublicensing is not allowed; section 10
-makes it unnecessary.
-
-  3. Protecting Users' Legal Rights From Anti-Circumvention Law.
-
-  No covered work shall be deemed part of an effective technological
-measure under any applicable law fulfilling obligations under article
-11 of the WIPO copyright treaty adopted on 20 December 1996, or
-similar laws prohibiting or restricting circumvention of such
-measures.
-
-  When you convey a covered work, you waive any legal power to forbid
-circumvention of technological measures to the extent such circumvention
-is effected by exercising rights under this License with respect to
-the covered work, and you disclaim any intention to limit operation or
-modification of the work as a means of enforcing, against the work's
-users, your or third parties' legal rights to forbid circumvention of
-technological measures.
-
-  4. Conveying Verbatim Copies.
-
-  You may convey verbatim copies of the Program's source code as you
-receive it, in any medium, provided that you conspicuously and
-appropriately publish on each copy an appropriate copyright notice;
-keep intact all notices stating that this License and any
-non-permissive terms added in accord with section 7 apply to the code;
-keep intact all notices of the absence of any warranty; and give all
-recipients a copy of this License along with the Program.
-
-  You may charge any price or no price for each copy that you convey,
-and you may offer support or warranty protection for a fee.
-
-  5. Conveying Modified Source Versions.
-
-  You may convey a work based on the Program, or the modifications to
-produce it from the Program, in the form of source code under the
-terms of section 4, provided that you also meet all of these conditions:
-
-    a) The work must carry prominent notices stating that you modified
-    it, and giving a relevant date.
-
-    b) The work must carry prominent notices stating that it is
-    released under this License and any conditions added under section
-    7.  This requirement modifies the requirement in section 4 to
-    "keep intact all notices".
-
-    c) You must license the entire work, as a whole, under this
-    License to anyone who comes into possession of a copy.  This
-    License will therefore apply, along with any applicable section 7
-    additional terms, to the whole of the work, and all its parts,
-    regardless of how they are packaged.  This License gives no
-    permission to license the work in any other way, but it does not
-    invalidate such permission if you have separately received it.
-
-    d) If the work has interactive user interfaces, each must display
-    Appropriate Legal Notices; however, if the Program has interactive
-    interfaces that do not display Appropriate Legal Notices, your
-    work need not make them do so.
-
-  A compilation of a covered work with other separate and independent
-works, which are not by their nature extensions of the covered work,
-and which are not combined with it such as to form a larger program,
-in or on a volume of a storage or distribution medium, is called an
-"aggregate" if the compilation and its resulting copyright are not
-used to limit the access or legal rights of the compilation's users
-beyond what the individual works permit.  Inclusion of a covered work
-in an aggregate does not cause this License to apply to the other
-parts of the aggregate.
-
-  6. Conveying Non-Source Forms.
-
-  You may convey a covered work in object code form under the terms
-of sections 4 and 5, provided that you also convey the
-machine-readable Corresponding Source under the terms of this License,
-in one of these ways:
-
-    a) Convey the object code in, or embodied in, a physical product
-    (including a physical distribution medium), accompanied by the
-    Corresponding Source fixed on a durable physical medium
-    customarily used for software interchange.
-
-    b) Convey the object code in, or embodied in, a physical product
-    (including a physical distribution medium), accompanied by a
-    written offer, valid for at least three years and valid for as
-    long as you offer spare parts or customer support for that product
-    model, to give anyone who possesses the object code either (1) a
-    copy of the Corresponding Source for all the software in the
-    product that is covered by this License, on a durable physical
-    medium customarily used for software interchange, for a price no
-    more than your reasonable cost of physically performing this
-    conveying of source, or (2) access to copy the
-    Corresponding Source from a network server at no charge.
-
-    c) Convey individual copies of the object code with a copy of the
-    written offer to provide the Corresponding Source.  This
-    alternative is allowed only occasionally and noncommercially, and
-    only if you received the object code with such an offer, in accord
-    with subsection 6b.
-
-    d) Convey the object code by offering access from a designated
-    place (gratis or for a charge), and offer equivalent access to the
-    Corresponding Source in the same way through the same place at no
-    further charge.  You need not require recipients to copy the
-    Corresponding Source along with the object code.  If the place to
-    copy the object code is a network server, the Corresponding Source
-    may be on a different server (operated by you or a third party)
-    that supports equivalent copying facilities, provided you maintain
-    clear directions next to the object code saying where to find the
-    Corresponding Source.  Regardless of what server hosts the
-    Corresponding Source, you remain obligated to ensure that it is
-    available for as long as needed to satisfy these requirements.
-
-    e) Convey the object code using peer-to-peer transmission, provided
-    you inform other peers where the object code and Corresponding
-    Source of the work are being offered to the general public at no
-    charge under subsection 6d.
-
-  A separable portion of the object code, whose source code is excluded
-from the Corresponding Source as a System Library, need not be
-included in conveying the object code work.
-
-  A "User Product" is either (1) a "consumer product", which means any
-tangible personal property which is normally used for personal, family,
-or household purposes, or (2) anything designed or sold for incorporation
-into a dwelling.  In determining whether a product is a consumer product,
-doubtful cases shall be resolved in favor of coverage.  For a particular
-product received by a particular user, "normally used" refers to a
-typical or common use of that class of product, regardless of the status
-of the particular user or of the way in which the particular user
-actually uses, or expects or is expected to use, the product.  A product
-is a consumer product regardless of whether the product has substantial
-commercial, industrial or non-consumer uses, unless such uses represent
-the only significant mode of use of the product.
-
-  "Installation Information" for a User Product means any methods,
-procedures, authorization keys, or other information required to install
-and execute modified versions of a covered work in that User Product from
-a modified version of its Corresponding Source.  The information must
-suffice to ensure that the continued functioning of the modified object
-code is in no case prevented or interfered with solely because
-modification has been made.
-
-  If you convey an object code work under this section in, or with, or
-specifically for use in, a User Product, and the conveying occurs as
-part of a transaction in which the right of possession and use of the
-User Product is transferred to the recipient in perpetuity or for a
-fixed term (regardless of how the transaction is characterized), the
-Corresponding Source conveyed under this section must be accompanied
-by the Installation Information.  But this requirement does not apply
-if neither you nor any third party retains the ability to install
-modified object code on the User Product (for example, the work has
-been installed in ROM).
-
-  The requirement to provide Installation Information does not include a
-requirement to continue to provide support service, warranty, or updates
-for a work that has been modified or installed by the recipient, or for
-the User Product in which it has been modified or installed.  Access to a
-network may be denied when the modification itself materially and
-adversely affects the operation of the network or violates the rules and
-protocols for communication across the network.
-
-  Corresponding Source conveyed, and Installation Information provided,
-in accord with this section must be in a format that is publicly
-documented (and with an implementation available to the public in
-source code form), and must require no special password or key for
-unpacking, reading or copying.
-
-  7. Additional Terms.
-
-  "Additional permissions" are terms that supplement the terms of this
-License by making exceptions from one or more of its conditions.
-Additional permissions that are applicable to the entire Program shall
-be treated as though they were included in this License, to the extent
-that they are valid under applicable law.  If additional permissions
-apply only to part of the Program, that part may be used separately
-under those permissions, but the entire Program remains governed by
-this License without regard to the additional permissions.
-
-  When you convey a copy of a covered work, you may at your option
-remove any additional permissions from that copy, or from any part of
-it.  (Additional permissions may be written to require their own
-removal in certain cases when you modify the work.)  You may place
-additional permissions on material, added by you to a covered work,
-for which you have or can give appropriate copyright permission.
-
-  Notwithstanding any other provision of this License, for material you
-add to a covered work, you may (if authorized by the copyright holders of
-that material) supplement the terms of this License with terms:
-
-    a) Disclaiming warranty or limiting liability differently from the
-    terms of sections 15 and 16 of this License; or
-
-    b) Requiring preservation of specified reasonable legal notices or
-    author attributions in that material or in the Appropriate Legal
-    Notices displayed by works containing it; or
-
-    c) Prohibiting misrepresentation of the origin of that material, or
-    requiring that modified versions of such material be marked in
-    reasonable ways as different from the original version; or
-
-    d) Limiting the use for publicity purposes of names of licensors or
-    authors of the material; or
-
-    e) Declining to grant rights under trademark law for use of some
-    trade names, trademarks, or service marks; or
-
-    f) Requiring indemnification of licensors and authors of that
-    material by anyone who conveys the material (or modified versions of
-    it) with contractual assumptions of liability to the recipient, for
-    any liability that these contractual assumptions directly impose on
-    those licensors and authors.
-
-  All other non-permissive additional terms are considered "further
-restrictions" within the meaning of section 10.  If the Program as you
-received it, or any part of it, contains a notice stating that it is
-governed by this License along with a term that is a further
-restriction, you may remove that term.  If a license document contains
-a further restriction but permits relicensing or conveying under this
-License, you may add to a covered work material governed by the terms
-of that license document, provided that the further restriction does
-not survive such relicensing or conveying.
-
-  If you add terms to a covered work in accord with this section, you
-must place, in the relevant source files, a statement of the
-additional terms that apply to those files, or a notice indicating
-where to find the applicable terms.
-
-  Additional terms, permissive or non-permissive, may be stated in the
-form of a separately written license, or stated as exceptions;
-the above requirements apply either way.
-
-  8. Termination.
-
-  You may not propagate or modify a covered work except as expressly
-provided under this License.  Any attempt otherwise to propagate or
-modify it is void, and will automatically terminate your rights under
-this License (including any patent licenses granted under the third
-paragraph of section 11).
-
-  However, if you cease all violation of this License, then your
-license from a particular copyright holder is reinstated (a)
-provisionally, unless and until the copyright holder explicitly and
-finally terminates your license, and (b) permanently, if the copyright
-holder fails to notify you of the violation by some reasonable means
-prior to 60 days after the cessation.
-
-  Moreover, your license from a particular copyright holder is
-reinstated permanently if the copyright holder notifies you of the
-violation by some reasonable means, this is the first time you have
-received notice of violation of this License (for any work) from that
-copyright holder, and you cure the violation prior to 30 days after
-your receipt of the notice.
-
-  Termination of your rights under this section does not terminate the
-licenses of parties who have received copies or rights from you under
-this License.  If your rights have been terminated and not permanently
-reinstated, you do not qualify to receive new licenses for the same
-material under section 10.
-
-  9. Acceptance Not Required for Having Copies.
-
-  You are not required to accept this License in order to receive or
-run a copy of the Program.  Ancillary propagation of a covered work
-occurring solely as a consequence of using peer-to-peer transmission
-to receive a copy likewise does not require acceptance.  However,
-nothing other than this License grants you permission to propagate or
-modify any covered work.  These actions infringe copyright if you do
-not accept this License.  Therefore, by modifying or propagating a
-covered work, you indicate your acceptance of this License to do so.
-
-  10. Automatic Licensing of Downstream Recipients.
-
-  Each time you convey a covered work, the recipient automatically
-receives a license from the original licensors, to run, modify and
-propagate that work, subject to this License.  You are not responsible
-for enforcing compliance by third parties with this License.
-
-  An "entity transaction" is a transaction transferring control of an
-organization, or substantially all assets of one, or subdividing an
-organization, or merging organizations.  If propagation of a covered
-work results from an entity transaction, each party to that
-transaction who receives a copy of the work also receives whatever
-licenses to the work the party's predecessor in interest had or could
-give under the previous paragraph, plus a right to possession of the
-Corresponding Source of the work from the predecessor in interest, if
-the predecessor has it or can get it with reasonable efforts.
-
-  You may not impose any further restrictions on the exercise of the
-rights granted or affirmed under this License.  For example, you may
-not impose a license fee, royalty, or other charge for exercise of
-rights granted under this License, and you may not initiate litigation
-(including a cross-claim or counterclaim in a lawsuit) alleging that
-any patent claim is infringed by making, using, selling, offering for
-sale, or importing the Program or any portion of it.
-
-  11. Patents.
-
-  A "contributor" is a copyright holder who authorizes use under this
-License of the Program or a work on which the Program is based.  The
-work thus licensed is called the contributor's "contributor version".
-
-  A contributor's "essential patent claims" are all patent claims
-owned or controlled by the contributor, whether already acquired or
-hereafter acquired, that would be infringed by some manner, permitted
-by this License, of making, using, or selling its contributor version,
-but do not include claims that would be infringed only as a
-consequence of further modification of the contributor version.  For
-purposes of this definition, "control" includes the right to grant
-patent sublicenses in a manner consistent with the requirements of
-this License.
-
-  Each contributor grants you a non-exclusive, worldwide, royalty-free
-patent license under the contributor's essential patent claims, to
-make, use, sell, offer for sale, import and otherwise run, modify and
-propagate the contents of its contributor version.
-
-  In the following three paragraphs, a "patent license" is any express
-agreement or commitment, however denominated, not to enforce a patent
-(such as an express permission to practice a patent or covenant not to
-sue for patent infringement).  To "grant" such a patent license to a
-party means to make such an agreement or commitment not to enforce a
-patent against the party.
-
-  If you convey a covered work, knowingly relying on a patent license,
-and the Corresponding Source of the work is not available for anyone
-to copy, free of charge and under the terms of this License, through a
-publicly available network server or other readily accessible means,
-then you must either (1) cause the Corresponding Source to be so
-available, or (2) arrange to deprive yourself of the benefit of the
-patent license for this particular work, or (3) arrange, in a manner
-consistent with the requirements of this License, to extend the patent
-license to downstream recipients.  "Knowingly relying" means you have
-actual knowledge that, but for the patent license, your conveying the
-covered work in a country, or your recipient's use of the covered work
-in a country, would infringe one or more identifiable patents in that
-country that you have reason to believe are valid.
-
-  If, pursuant to or in connection with a single transaction or
-arrangement, you convey, or propagate by procuring conveyance of, a
-covered work, and grant a patent license to some of the parties
-receiving the covered work authorizing them to use, propagate, modify
-or convey a specific copy of the covered work, then the patent license
-you grant is automatically extended to all recipients of the covered
-work and works based on it.
-
-  A patent license is "discriminatory" if it does not include within
-the scope of its coverage, prohibits the exercise of, or is
-conditioned on the non-exercise of one or more of the rights that are
-specifically granted under this License.  You may not convey a covered
-work if you are a party to an arrangement with a third party that is
-in the business of distributing software, under which you make payment
-to the third party based on the extent of your activity of conveying
-the work, and under which the third party grants, to any of the
-parties who would receive the covered work from you, a discriminatory
-patent license (a) in connection with copies of the covered work
-conveyed by you (or copies made from those copies), or (b) primarily
-for and in connection with specific products or compilations that
-contain the covered work, unless you entered into that arrangement,
-or that patent license was granted, prior to 28 March 2007.
-
-  Nothing in this License shall be construed as excluding or limiting
-any implied license or other defenses to infringement that may
-otherwise be available to you under applicable patent law.
-
-  12. No Surrender of Others' Freedom.
-
-  If conditions are imposed on you (whether by court order, agreement or
-otherwise) that contradict the conditions of this License, they do not
-excuse you from the conditions of this License.  If you cannot convey a
-covered work so as to satisfy simultaneously your obligations under this
-License and any other pertinent obligations, then as a consequence you may
-not convey it at all.  For example, if you agree to terms that obligate you
-to collect a royalty for further conveying from those to whom you convey
-the Program, the only way you could satisfy both those terms and this
-License would be to refrain entirely from conveying the Program.
-
-  13. Remote Network Interaction; Use with the GNU General Public License.
-
-  Notwithstanding any other provision of this License, if you modify the
-Program, your modified version must prominently offer all users
-interacting with it remotely through a computer network (if your version
-supports such interaction) an opportunity to receive the Corresponding
-Source of your version by providing access to the Corresponding Source
-from a network server at no charge, through some standard or customary
-means of facilitating copying of software.  This Corresponding Source
-shall include the Corresponding Source for any work covered by version 3
-of the GNU General Public License that is incorporated pursuant to the
-following paragraph.
-
-  Notwithstanding any other provision of this License, you have
-permission to link or combine any covered work with a work licensed
-under version 3 of the GNU General Public License into a single
-combined work, and to convey the resulting work.  The terms of this
-License will continue to apply to the part which is the covered work,
-but the work with which it is combined will remain governed by version
-3 of the GNU General Public License.
-
-  14. Revised Versions of this License.
-
-  The Free Software Foundation may publish revised and/or new versions of
-the GNU Affero General Public License from time to time.  Such new versions
-will be similar in spirit to the present version, but may differ in detail to
-address new problems or concerns.
-
-  Each version is given a distinguishing version number.  If the
-Program specifies that a certain numbered version of the GNU Affero General
-Public License "or any later version" applies to it, you have the
-option of following the terms and conditions either of that numbered
-version or of any later version published by the Free Software
-Foundation.  If the Program does not specify a version number of the
-GNU Affero General Public License, you may choose any version ever published
-by the Free Software Foundation.
-
-  If the Program specifies that a proxy can decide which future
-versions of the GNU Affero General Public License can be used, that proxy's
-public statement of acceptance of a version permanently authorizes you
-to choose that version for the Program.
-
-  Later license versions may give you additional or different
-permissions.  However, no additional obligations are imposed on any
-author or copyright holder as a result of your choosing to follow a
-later version.
-
-  15. Disclaimer of Warranty.
-
-  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
-APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
-HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY
-OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
-THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
-PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
-IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF
-ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
-
-  16. Limitation of Liability.
-
-  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
-WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS
-THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
-GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE
-USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF
-DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD
-PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),
-EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF
-SUCH DAMAGES.
-
-  17. Interpretation of Sections 15 and 16.
-
-  If the disclaimer of warranty and limitation of liability provided
-above cannot be given local legal effect according to their terms,
-reviewing courts shall apply local law that most closely approximates
-an absolute waiver of all civil liability in connection with the
-Program, unless a warranty or assumption of liability accompanies a
-copy of the Program in return for a fee.
-
-                     END OF TERMS AND CONDITIONS
-
-            How to Apply These Terms to Your New Programs
-
-  If you develop a new program, and you want it to be of the greatest
-possible use to the public, the best way to achieve this is to make it
-free software which everyone can redistribute and change under these terms.
-
-  To do so, attach the following notices to the program.  It is safest
-to attach them to the start of each source file to most effectively
-state the exclusion of warranty; and each file should have at least
-the "copyright" line and a pointer to where the full notice is found.
-
-    <one line to give the program's name and a brief idea of what it does.>
-    Copyright (C) <year>  <name of author>
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Affero General Public License as published
-    by the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU Affero General Public License for more details.
-
-    You should have received a copy of the GNU Affero General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-Also add information on how to contact you by electronic and paper mail.
-
-  If your software can interact with users remotely through a computer
-network, you should also make sure that it provides a way for users to
-get its source.  For example, if your program is a web application, its
-interface could display a "Source" link that leads users to an archive
-of the code.  There are many ways you could offer source, and different
-solutions will be better for different programs; see section 13 for the
-specific requirements.
-
-  You should also get your employer (if you work as a programmer) or school,
-if any, to sign a "copyright disclaimer" for the program, if necessary.
-For more information on this, and how to apply and follow the GNU AGPL, see
-<https://www.gnu.org/licenses/>.
+XYKT NETWORK COPYLEFT AND SPONSORSHIP PRESERVATION LICENSE
+Version 1.0, December 2026
+
+Copyright (C) 2024-2026 xykt (https://github.com/xykt)
+All rights reserved except as expressly granted under this License.
+
+Everyone is permitted to copy and distribute verbatim copies of this
+license document, provided that no alterations are made to its text.
+
+========================================================================
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, MODIFICATION, DISTRIBUTION,
+AND NETWORK DEPLOYMENT
+========================================================================
+
+1. Definitions
+
+1.1 "License" means Version 1.0 of the XYKT Network Copyleft and
+Sponsorship Preservation License (XSPL-1.0).
+
+1.2 "Original Licensor" means xykt (https://github.com/xykt), the
+original copyright owner and author of the Original Project.
+
+1.3 "Original Project" and "Original Project URL" refer to whichever of
+the following software repositories maintained by the Original Licensor
+from which the Software or Derivative Work originates (or, where code,
+algorithms, data structures, or layouts from multiple repositories below
+are combined, all such utilized repositories jointly):
+  - IPQuality:       https://github.com/xykt/IPQuality
+  - NetQuality:      https://github.com/xykt/NetQuality
+  - HardwareQuality: https://github.com/xykt/HardwareQuality
+including any official mirror, API endpoint, or canonical domain
+expressly designated within those repositories by the Original Licensor.
+
+1.4 "Software" means the scripts, source code, configuration files,
+ANSI rendering templates, documentation (including README files), and
+associated assets distributed by the Original Licensor under this
+License.
+
+1.5 "Derivative Work" means any work, script, binary, container image,
+service wrapper, translation, refactor, port, or aggregation that copies
+from, adapts, incorporates, translates (including porting to another
+programming or scripting language), or builds upon all or any
+copyrightable portion of the Software.
+
+1.6 "Complete Source Code" means the preferred human-readable form of a
+work for making modifications to it, including all shell scripts,
+modules, build scripts, installation routines, ANSI formatting assets,
+and all dynamic or static promotional retrieval and rendering routines
+required to run and reproduce the work in full compliance with Articles
+5 and 6.
+
+1.7 "Promotional Information" means all sponsor notices, advertisements,
+partner banners, promotional text, brand identifiers, ASCII/ANSI art,
+hyperlinks (including referral or tracking parameters), badges, images,
+and dynamic sponsor feeds displayed or invoked by the Original Project
+in its documentation (including README files and repository landing
+pages) and during runtime execution of the Software.
+
+1.8 "Script Report" means any diagnostic summary, test result, terminal
+screen output, ANSI table, plain-text log, exported image/SVG/HTML view,
+structured data output (such as JSON or XML containing report metadata),
+shareable result page, or automated screenshot produced by executing the
+Software or a Derivative Work.
+
+1.9 "Network Deployment" means making the functionality or output of the
+Software or a Derivative Work accessible to third parties over a
+computer network—including, without limitation, hosting remote execution
+scripts (such as curl or wget pipe-to-shell mirrors), operating Web UIs,
+SaaS dashboards, API endpoints, automated messaging bots (such as
+Telegram, Discord, or webhook bots), or shared SSH diagnostic services.
+
+1.10 "You" (or "Your") means any individual or legal entity exercising
+permissions granted by this License.
+
+------------------------------------------------------------------------
+
+2. Conditional Grant of Copyright License
+
+Subject to Your strict, continuous, and complete compliance with every
+term and condition of this License—specifically including Articles 3, 4,
+5, and 6 as conditions precedent to the grant of rights—each copyright
+holder of the Software grants You a worldwide, royalty-free,
+non-exclusive, non-sublicensable copyright license to run, study, copy,
+modify, distribute, and perform Network Deployment of the Software and
+Derivative Works. Any use, modification, distribution, or Network
+Deployment outside full compliance with Articles 3 through 7 is
+unauthorized and constitutes copyright infringement.
+
+------------------------------------------------------------------------
+
+3. Copyleft, Source Disclosure, and Modification Obligations
+
+3.1 Verbatim Redistribution. You may copy and redistribute unmodified
+copies of the Complete Source Code of the Software in any medium,
+provided that You conspicuously retain intact all copyright notices,
+references to this License, warranty disclaimers, a verbatim copy of
+this License, all Promotional Information under Article 5, and all
+Original Project URL displays under Article 6.
+
+3.2 Derivative Works and Share-Alike Mandate. You may modify the
+Software to create a Derivative Work and distribute that Derivative Work
+only if You satisfy all of the following conditions:
+  (a) Prominent Modification Notices: Every modified file and the
+      project documentation of the Derivative Work must carry clear,
+      prominent notices stating that You modified the files, the date
+      and summary of changes, and an explicit statement that the
+      Derivative Work is an unofficial modified version and not an
+      official release of the Original Project.
+  (b) Whole-Work Copyleft Licensing: The entire Derivative Work as a
+      whole must be licensed at no charge to all third parties under the
+      exact terms of this License (XSPL-1.0).
+  (c) Mandatory Sponsorship & URL Compliance: The Derivative Work must
+      strictly satisfy every requirement of Article 5 (Mandatory
+      Preservation of Latest Promotional Information) and Article 6
+      (Mandatory Original Project URL in Script Reports).
+
+3.3 Non-Source, Packaged, or Obfuscated Distributions. If You distribute
+the Software or a Derivative Work in compiled, minified, encoded,
+obfuscated, containerized (e.g., Docker/OCI), or bundled binary form,
+You must simultaneously provide immediate, free, unrestricted public
+network access to the corresponding Complete Source Code under this
+License alongside the distribution. Obfuscation or encryption may never
+be used to conceal violations of Articles 5 or 6.
+
+------------------------------------------------------------------------
+
+4. Network Interaction and Remote Execution Copyleft
+
+If You operate a Network Deployment using a Derivative Work (or a
+modified deployment environment wrapping the Software), You must:
+  (a) Provide every remote user interacting with or executing the
+      Derivative Work over a network with a prominent, immediate, free
+      public link (displayed both in the interface/documentation and in
+      the runtime output) to download the exact Complete Source Code of
+      the deployed Derivative Work under this License; and
+  (b) Ensure that all remote users viewing, receiving, or executing the
+      output of the Network Deployment are presented with the full,
+      unabridged Promotional Information required by Article 5 and the
+      Original Project URL required by Article 6 without interception,
+      truncation, or proxy stripping.
+
+------------------------------------------------------------------------
+
+5. Mandatory Preservation of Latest Promotional Information
+
+As an essential condition enabling the sustainable maintenance of the
+Original Project, every redistributed copy and every Derivative Work
+must display the latest Promotional Information of the Original Project
+in strict accordance with the Original Project's exact presentation:
+
+5.1 Live Synchronization of Latest Promotional Information.
+  (a) Dynamic Feeds: Where the Original Project retrieves Promotional
+      Information dynamically over a network at runtime (via official
+      endpoints, APIs, or remote configuration files designated by the
+      Original Licensor), Derivative Works must preserve that live
+      retrieval and rendering mechanism completely intact. You must not
+      block, stub, mock, redirect, proxy-alter, rate-break, shorten
+      request timeouts to induce failure, or freeze stale local caches
+      in place of live retrieval.
+  (b) Documentation and Static Assets: Where Promotional Information is
+      displayed in project documentation (such as README files, landing
+      pages, or repository descriptions) or fallback script blocks, any
+      publicly distributed or hosted Derivative Work must synchronize
+      and display the latest Promotional Information published in the
+      main branch of the Original Project (updating within seven (7)
+      calendar days of an upstream promotional update or upon any commit
+      or release of the Derivative Work, whichever occurs earlier, or by
+      directly referencing the Original Project's live promotional
+      endpoints/assets).
+
+5.2 Strict Invariance of the Four Display Dimensions. Every Derivative
+Work must preserve all sponsor-related elements exactly as implemented
+in the Original Project, including without limitation:
+  (a) Display Content: Verbatim preservation of all sponsor names,
+      slogans, promotional copy, ASCII/ANSI graphics, image badges,
+      target URLs, and hyperlink referral/query parameters, without
+      deletion, alteration, disparagement, or competing overlays that
+      obscure or displace the Original Project's sponsors;
+  (b) Display Method and Styling: Exact preservation of terminal ANSI
+      escape sequences, color palettes, bold/highlight attributes,
+      character encoding, direct standard-output rendering, and visual
+      hierarchy in both terminal execution and README/documentation
+      pages (without collapsing into hidden tags such as HTML details
+      blocks);
+  (c) Display Timing and Duration: Exact preservation of execution
+      order, display trigger points (startup, in-progress, and
+      completion stages), pause intervals, sleep durations, and
+      interactive wait timings, without adding flags, environment
+      variables, or default options that skip, accelerate, or bypass the
+      promotional display duration; and
+  (d) Frame Size and Layout Geometry: Exact preservation of banner
+      width, line height, character dimensions, border geometry,
+      padding, alignment, and viewport prominence.
+
+5.3 Prohibition of Technical Circumvention. You may not distribute,
+bundle, document, or invoke any wrapper script, pipe filter (such as
+sed, awk, grep, or head/tail truncation), automated terminal screen
+clear, output redirection, or client-side patch that suppresses, hides,
+scrolls past, or diminishes the Promotional Information during execution.
+
+------------------------------------------------------------------------
+
+6. Mandatory Original Project URL in Script Reports
+
+6.1 Universal Report Attribution. Every Derivative Work must prominently
+and legibly display the canonical Original Project URL (as defined in
+Section 1.3: https://github.com/xykt/IPQuality,
+https://github.com/xykt/NetQuality, and/or
+https://github.com/xykt/HardwareQuality) inside every generated Script
+Report across all output formats and language modes, with visual
+prominence no less than that of the Original Project's report header or
+footer.
+
+6.2 Anti-Obfuscation and Non-Misrepresentation. The Original Project URL
+in the Script Report must remain intact, clickable or copyable in plain
+text, and rendered in high-contrast legible colors (never hidden via
+matching foreground/background colors, zero-width characters, URL
+shortener hijacking, or stripped headers). If a Derivative Work also
+displays its own repository URL, it must clearly label the Original
+Project URL as the upstream origin (e.g., "Based on Original Project:")
+so end users are neither deprived of the upstream link nor misled into
+believing the Derivative Work is maintained by the Original Licensor.
+
+------------------------------------------------------------------------
+
+7. Non-Removability of Terms and Downstream Restrictions
+
+7.1 Irrevocable Conditions. All obligations and restrictions set forth
+in this License—specifically including Articles 3, 4, 5, and 6—are
+integral, non-severable conditions established by the Original Licensor.
+No downstream recipient, modifier, or redistributor has any right or
+permission to remove, waive, suspend, or override any restriction or
+requirement of this License.
+
+7.2 No Conflicting Downstream Restrictions. You may not impose any
+additional legal terms or technological measures on a Derivative Work
+that conflict with this License or restrict recipients from exercising
+the rights granted herein in compliance with Articles 3 through 6.
+
+7.3 Copyright Management Information. All copyright notices, license
+headers, Original Project URLs, and Promotional Information constitute
+protected Copyright Management Information under applicable copyright
+laws and international treaties.
+
+------------------------------------------------------------------------
+
+8. Patent Grant and Defensive Termination
+
+Each contributor to the Software or a Derivative Work grants You a
+non-exclusive, worldwide, royalty-free patent license under that
+contributor's essential patent claims necessarily infringed by their
+contributed code. If You initiate patent litigation or assert a patent
+claim (including a cross-claim or counterclaim) alleging that the
+Software or any Derivative Work infringes any patent, all copyright and
+patent licenses granted to You under this License shall terminate
+automatically as of the date such claim is filed.
+
+------------------------------------------------------------------------
+
+9. Breach and Automatic Termination
+
+9.1 Automatic Termination. If You fail to comply with any provision of
+this License—including any removal, modification, shortening, resizing,
+filtering, or outdated freezing of Promotional Information under Article
+5, any omission of the Original Project URL in Script Reports under
+Article 6, or failure to provide Complete Source Code under Articles 3
+and 4—Your rights under this License terminate automatically and
+immediately without prior notice.
+
+9.2 Cure and Deliberate Infringement Exception. For a first-time,
+unintentional compliance defect that did not involve deliberate removal
+or circumvention of Article 5 or Article 6 mechanisms, Your license is
+provisionally reinstated if You cease all non-compliant distribution and
+fully cure the defect within fifteen (15) calendar days of receiving
+notice or becoming aware of the violation. Intentional stripping,
+bypassing, or alteration of Promotional Information or Original Project
+URLs is ineligible for automatic reinstatement and entitles the Original
+Licensor to seek immediate injunctive relief, platform takedowns, and
+statutory or actual damages.
+
+9.3 Survival of Downstream Licenses. Termination of Your rights does not
+terminate the licenses of downstream recipients who received compliant
+copies prior to termination, provided those recipients remain in full
+compliance with this License.
+
+------------------------------------------------------------------------
+
+10. Disclaimer of Warranties
+
+THE SOFTWARE IS PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS, WITHOUT
+WARRANTIES OR CONDITIONS OF ANY KIND, EITHER EXPRESS, IMPLIED, OR
+STATUTORY, INCLUDING WITHOUT LIMITATION ANY IMPLIED WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY OF
+DIAGNOSTIC RESULTS, TITLE, OR NON-INFRINGEMENT. THE ENTIRE RISK ARISING
+OUT OF THE USE, EXECUTION, OR PERFORMANCE OF THE SOFTWARE REMAINS SOLELY
+WITH YOU.
+
+------------------------------------------------------------------------
+
+11. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE
+ORIGINAL LICENSOR OR ANY CONTRIBUTOR BE LIABLE FOR ANY INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, PUNITIVE, OR CONSEQUENTIAL DAMAGES, OR
+FOR ANY LOSS OF PROFITS, REVENUE, SPONSORSHIP, DATA, NETWORK
+AVAILABILITY, OR HARDWARE INTEGRITY, ARISING OUT OF OR RELATED TO THIS
+LICENSE OR THE USE OR INABILITY TO USE THE SOFTWARE, EVEN IF ADVISED OF
+THE POSSIBILITY OF SUCH DAMAGES.
+
+------------------------------------------------------------------------
+
+12. Miscellaneous, Commercial Exceptions, and Severability
+
+12.1 Dual-Licensing Reservation. Nothing in this License restricts the
+Original Licensor (xykt), as sole owner of the Original Project, from
+separately granting custom commercial licenses, white-label exemptions,
+or sponsorship-free enterprise agreements in writing on terms different
+from this License. No other party may grant exemptions from Articles 5
+or 6.
+
+12.2 Severability. If any provision of this License is held invalid or
+unenforceable under applicable law, that provision shall be reformed to
+the minimum extent necessary to make it enforceable while preserving the
+economic, sponsorship, and attribution protections of Articles 5 and 6
+to the maximum lawful extent, and the remaining provisions shall
+continue in full force and effect.
+
+12.3 Language Text. This License is issued in English and Chinese by the
+Original Licensor; both versions carry equal legal authority and shall
+be construed harmoniously to give full effect to the protection of the
+Original Project's source openness, sponsorship sustainability, and
+origin attribution.
+
+======================= END OF TERMS AND CONDITIONS ====================
+
+========================================================================
+                 以下为本许可协议中文正式文本 (CHINESE VERSION)
+========================================================================
+
+XYKT 网络强著佐权与赞助权益保护许可协议
+1.0 版（2026 年 12 月）
+
+版权所有 (C) 2024-2026 xykt (https://github.com/xykt)
+除本协议明确授予的权利外，保留一切权利。
+
+允许任何人原样复制和分发本许可协议文档本身，但严禁对本协议正文做任何修改。
+
+========================================================================
+关于使用、复制、修改、分发及网络部署的条款与条件
+========================================================================
+
+第一条  定义
+
+1.1 “本协议”：指《XYKT 网络强著佐权与赞助权益保护许可协议》1.0 版（简称
+    XSPL-1.0）。
+
+1.2 “原始许可方”：指原项目的原始著作权人及作者 xykt
+    （https://github.com/xykt）。
+
+1.3 “原项目”及“原项目网址”：指原始许可方维护的、本软件或衍生作品所源自的
+    下列任一代码仓库（若衍生作品同时合并、提取或借鉴了下列多个仓库的代码、
+    算法逻辑、数据结构或排版设计，则共同指代所涉及的全部原项目仓库）：
+    - IPQuality：       https://github.com/xykt/IPQuality
+    - NetQuality：      https://github.com/xykt/NetQuality
+    - HardwareQuality： https://github.com/xykt/HardwareQuality
+    同时包括原始许可方在上述仓库中明确指定的官方镜像站、数据接口或官方域名。
+
+1.4 “本软件”：指原始许可方依据本协议发布的脚本、源代码、配置文件、ANSI
+    终端渲染模板、说明文档（含 README 文件）及相关附属资源。
+
+1.5 “衍生作品”：指任何复制、改编、摘录、整合、重构、移植（包括翻译或改写为
+    其他编程语言或脚本语言）或基于本软件全部或任何受著作权保护部分而形成的
+    作品、脚本、二进制程序、容器镜像、服务封装包或聚合工具集。
+
+1.6 “完整源代码”：指对作品进行修改时首选的人类可读代码形式，包括全部脚本、
+    功能模块、构建与安装脚本、ANSI 排版样式资源，以及为完全履行本协议第五条
+    和第六条所必需的全部动态或静态推广信息拉取与渲染逻辑代码。
+
+1.7 “推广信息”：指原项目在其说明文档（包括但不限于 README 页面、多语言文档、
+    代码仓库主页及发布页）以及脚本运行全过程中所展示或调用的一切赞助商信息、
+    商业推广内容、合作伙伴横幅、宣传文案、品牌标识、ASCII/ANSI 字符画、超链
+    接（含推荐码或追踪参数）、徽章图片及动态赞助数据源。
+
+1.8 “脚本报告”：指运行本软件或衍生作品所生成的任何诊断摘要、检测结果、终端
+    屏幕输出、ANSI 表格、纯文本日志、导出图片/SVG/HTML 视图、结构化输出数据
+    （如包含报告元数据的 JSON 或 XML）、可分享结果页或自动生成的报告截图。
+
+1.9 “网络部署”：指通过计算机网络向第三方提供本软件或衍生作品的运行能力、交
+    互调用或结果输出服务，包括但不限于：托管在线一键执行脚本镜像（如通过
+    curl 或 wget 管道传输至 Shell 执行）、运营 Web 可视化前端、SaaS 面板、
+    API 接口、自动化聊天机器人（如 Telegram、Discord、企业办公机器人等）或
+    共享 SSH 在线检测服务。
+
+1.10 “您”：指行使本协议所授予权利的任何自然人、法人或其他组织。
+
+------------------------------------------------------------------------
+
+第二条  附先决条件的著作权许可授予
+
+以您严格、持续且完整地遵守本协议全部条款与条件（特别是将第三条、第四条、
+第五条及第六条作为权利授予的法定先决条件）为前提，本软件各著作权人授予您一
+项全球性、免版税、非排他且不可转授权的许可，允许您运行、研究、复制、修改、
+分发本软件及衍生作品，并进行网络部署。任何未完全满足第三条至第七条要求的使用、
+修改、分发或网络部署行为均属无权使用，直接构成著作权侵权。
+
+------------------------------------------------------------------------
+
+第三条  强著佐权（Copyleft）、源码公开与修改声明义务
+
+3.1 原样分发。您可在任何媒介上复制并分发未经修改的本软件完整源代码副本，但
+    必须在每份副本中显著且完整地保留全部版权声明、本协议引用声明、免责声明、
+    本协议完整文本、第五条规定的全部推广信息以及第六条规定的原项目网址展示。
+
+3.2 衍生作品与同协议传染义务。您可以修改本软件以创作衍生作品并分发该衍生作
+    品，但必须同时满足以下全部条件：
+    (a) 显著修改声明：衍生作品中每一个被修改的文件及项目说明文档，均必须在
+        显著位置标明修改者身份、修改日期与改动摘要，并明确声明该衍生作品系
+        非官方修改版本，而非原项目官方发布版本；
+    (b) 整体同协议授权：衍生作品作为一个整体，必须免费向所有第三方按照本协
+        议（XSPL-1.0）完全相同的条款进行授权；
+    (c) 推广与原项目网址强制合规：衍生作品必须严格、完整地履行本协议第五条
+        （最新推广信息强制原样展示）及第六条（脚本报告强制展示原项目网址）
+        的全部义务。
+
+3.3 非源码、打包或混淆形式的分发。若您以编译二进制、压缩混淆、编码加密、容
+    器镜像（如 Docker/OCI）或封装安装包等非源码形式分发本软件或衍生作品，您
+    必须在分发同时免费提供无需额外审批的公开网络链接，供接收者直接获取本协
+    议下的完整源代码。严禁利用代码混淆、编译打包或加密手段掩盖违反第五条或
+    第六条的行为。
+
+------------------------------------------------------------------------
+
+第四条  网络交互与远程执行强著佐权
+
+若您基于衍生作品（或对本软件进行外层环境改造封装）开展网络部署，您必须：
+    (a) 向每一位通过网络交互、调用或远程执行该衍生作品的用户，在交互界面、
+        文档及运行时输出结果的显著位置，提供免费且可直接访问的公开下载链接，
+        以供获取当前所部署衍生作品在本协议下的完整源代码；且
+    (b) 确保所有通过该网络部署查看、接收或执行脚本的用户，均能完整、无删减
+        地看到第五条规定的最新推广信息以及第六条规定的原项目网址，严禁在服务
+        端、代理层或前端渲染层予以拦截、截断或剥离。
+
+------------------------------------------------------------------------
+
+第五条  最新推广信息强制原样展示义务
+
+鉴于赞助商支持是原项目持续研发与维护的核心基础，任何再分发副本及一切衍生作
+品，一律必须严格按照原项目的原有方式，原样展示原项目的最新推广信息：
+
+5.1 最新推广信息的实时与动态同步。
+    (a) 动态拉取机制原样保留：凡原项目在运行时通过网络从原始许可方指定的官
+        方接口、远程配置或上游地址动态获取最新推广信息的，衍生作品必须原封
+        不动地保留该实时获取与终端渲染逻辑，严禁拦截、屏蔽、重定向、伪造空
+        响应、篡改请求地址、恶意缩短超时时间诱导拉取失败，或用冻结的旧缓存
+        替代实时请求；
+    (b) 文档与静态内容同步：对于展示在项目文档页（如 README 文件、仓库主页、
+        发布说明）或脚本静态兜底模块中的推广信息，任何公开发布或托管的衍生
+        作品必须与原项目主分支最新发布版本中的最新推广信息保持同步（须在原
+        项目更新推广信息后七（7）个自然日内，或衍生作品发生任何代码提交/版本
+        发布时——以较早发生者为准——完成同步更新，或直接实时引用原项目的官方
+        推广数据源）。
+
+5.2 推广展示四要素的严格原样保持。一切衍生作品必须原样保留原项目中与赞助商
+    及推广相关的全部要素，包括但不限于：
+    (a) 展示内容：赞助商名称、宣传标语、推广文案、ASCII/ANSI 字符图形、图片
+        徽章、目标网址及超链接推荐/追踪参数必须逐字逐符一致，不得删减、改写、
+        附加贬损性文字，亦不得插入遮挡、挤压或替代原项目赞助商的竞争性广告；
+    (b) 展示方式：终端 ANSI 转义序列、色彩方案、高亮/加粗等样式属性、字符编
+        码、标准输出流直接渲染方式，以及在终端运行界面和 README 文档页中的
+        排版层级与视觉位置必须与原项目完全一致（严禁使用折叠标签等方式将其
+        默认隐藏）；
+    (c) 展示时间与时序：推广信息出现的阶段顺序（启动阶段、运行过程、报告生
+        成前后）、停留等待时长（如 sleep 延时秒数、倒计时或交互停顿时间）必
+        须与原项目严格一致，严禁缩短时长，亦严禁增设任何用于跳过、加速或绕
+        过推广展示时间的命令行参数、环境变量或静默默认开关；
+    (d) 画幅大小与版面尺寸：推广横幅与字符画框体的列宽、行高、字符画幅比例、
+        边框结构、内外边距、对齐方式及在视口中的版面占比必须与原项目严格一致，
+        不得压缩、裁剪或缩小画幅。
+
+5.3 严禁技术规避与外层过滤。您不得随衍生作品分发、捆绑、在文档中诱导或调用
+    任何外层包装脚本（Wrapper）、管道流过滤命令（如利用 sed、awk、grep、
+    head/tail 等截取剥离）、自动清屏覆盖指令、输出流黑洞重定向或客户端补丁，
+    来变相隐藏、快速刷屏跳过或削弱推广信息的实际展示效果。
+
+------------------------------------------------------------------------
+
+第六条  脚本报告强制展示原项目网址义务
+
+6.1 全格式报告强制署名与网址展示。一切衍生作品在生成的任何脚本报告（涵盖全
+    部语言模式与全部输出格式，包括终端 ANSI 报告、纯文本日志、导出图片/SVG/
+    HTML 报告、JSON/XML 等结构化结果元数据及自动截图）中，均必须在与原项目
+    报告同等显著的位置，清晰、完整、可读地展示所基于的原项目官方网址（即第
+    1.3 款定义的 https://github.com/xykt/IPQuality、
+    https://github.com/xykt/NetQuality 及/或
+    https://github.com/xykt/HardwareQuality）。
+
+6.2 禁止视觉隐匿与来源混淆。脚本报告中的原项目网址必须保持纯文本完整可读或
+    可直接点击访问，并采用高对比度清晰配色渲染（严禁采用与背景同色/近色字符、
+    零宽字符插入、短链接劫持或删减作者路径等方式进行隐匿）。若衍生作品在报
+    告中同时展示其自身项目地址，必须明确将原项目网址标注为上游原项目（例如
+    注明“原项目地址 / Based on Original Project:”），既不得隐去原项目网址，
+    亦不得误导用户将衍生作品误认为原始许可方维护的官方版本。
+
+------------------------------------------------------------------------
+
+第七条  禁止剥离限制条款与权利管理信息保护
+
+7.1 核心条件不可剥离。本协议设定的全部义务与限制（特别是第三条、第四条、第
+    五条及第六条）均系原始许可方设定的核心且不可分割的许可条件。任何下游接
+    收者、修改者或再分发者均无权删除、豁免、中止或覆盖本协议中的任何限制性
+    条款。
+
+7.2 禁止附加冲突限制。您不得在衍生作品上增设任何与本协议相抵触的法律条款或
+    技术限制措施，从而阻碍下游接收者在遵守本协议第三条至第六条的前提下行使
+    本协议授予的权利。
+
+7.3 权利管理信息（CMI）属性。本软件中的所有版权声明、协议头部声明、原项目网
+    址及推广信息均构成适用著作权法及国际条约所保护的“权利管理信息”，故意删
+    除或篡改上述信息将同时构成破坏权利管理信息的违法侵权行为。
+
+------------------------------------------------------------------------
+
+第八条  专利许可与防御性终止
+
+本软件或衍生作品的每位贡献者，均就其贡献代码所必然实施的必要专利权利要求，
+授予您一项全球性、免版税、非排他的专利许可。若您发起任何专利诉讼或提出专利
+侵权主张（包括反诉或交叉索赔），指控本软件或任何衍生作品侵犯专利权，则您在
+本协议项下获得的全部著作权与专利许可自您提起该主张之日起立即自动终止。
+
+------------------------------------------------------------------------
+
+第九条  违约责任与授权自动终止
+
+9.1 授权自动终止。若您违反本协议的任何条款——包括对第五条规定的推广信息进行
+    任何删减、篡改、缩短时间、缩小画幅、流过滤屏蔽或冻结旧版本，违反第六条
+    未在脚本报告中展示原项目网址，或违反第三条、第四条未公开完整源代码——您
+    在本协议项下获得的全部权利无需另行通知即立即自动终止。
+
+9.2 整改机制与恶意侵权例外。对于首次发生且非故意的轻微合规瑕疵（不包含故意
+    删除、注释、拦截或绕过第五条推广信息及第六条原项目网址的行为），若您在
+    收到通知或知悉违约后十五（15）个自然日内停止违规分发并彻底完成整改，您
+    的许可可获临时恢复。凡故意剥离、屏蔽、篡改推广信息或原项目网址的行为，
+    不适用自动恢复条款；原始许可方有权立即采取平台侵权下架投诉（含 DMCA 及
+    各大代码托管平台维权）、申请行为禁令并追究法定或实际经济赔偿责任。
+
+9.3 下游合规用户权利存续。您因违约导致的权利终止，不影响在终止前已从您处获
+    得合规副本且自身完全遵守本协议全部条款的下游接收者的继续使用权。
+
+------------------------------------------------------------------------
+
+第十条  免责声明
+
+本软件按“原样（AS IS）”及“现有状态（AS AVAILABLE）”提供，不附带任何明示、默
+示或法定的担保与条件，包括但不限于对适销性、特定用途适用性、诊断检测数据准
+确性、权利完整性或不侵权的任何默示担保。因运行、使用本软件或依赖其检测报告
+结果所产生的全部风险与后果均由您自行承担。
+
+------------------------------------------------------------------------
+
+第十一条  责任限制
+
+在适用法律允许的最大范围内，无论基于何种法律理论（合同、侵权或其他），原始
+许可方及任何贡献者均不对因本协议或使用、无法使用本软件而导致的任何间接、附
+带、特殊、惩罚性或后果性损害（包括但不限于利润损失、收入减少、赞助损失、数
+据丢失、网络中断或硬件损耗）承担赔偿责任，即使事先已被告知发生此类损害的可
+能性。
+
+------------------------------------------------------------------------
+
+第十二条  附则、商业双许可保留与可分割性
+
+12.1 商业双许可保留。本协议任何条款均不限制原始许可方（xykt）作为原项目唯一
+     原始权利人，另行以书面形式向特定合作方、赞助商或企业用户授予商业专有许
+     可、定制白标授权或免推广展示的内部使用授权。除原始许可方本人外，任何其
+     他主体均无权豁免第五条或第六条之义务。
+
+12.2 条款可分割性。若本协议任何条款在适用法律下被认定为无效或不可执行，应在
+     法律允许的最小范围内对该条款予以调整使其有效，并在最大合法限度内实现第
+     五条与第六条对原项目赞助可持续性及来源署名权益的保护目的；其余条款仍具
+     有完全法律效力。
+
+12.3 双语文本效力。本协议由原始许可方同时发布英文文本与中文文本，两种语言文
+     本具有同等法律效力，解释时应相互印证，以充分实现保护原项目源码开放、赞
+     助商推广展示及原项目网址署名的完整目的。
+
+=========================== 协议条款结束 ===============================
