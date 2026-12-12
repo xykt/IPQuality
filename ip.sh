@@ -1,7 +1,7 @@
 #!/bin/bash
 # ==============================================================================
 # Project:   IPQuality (https://github.com/xykt/IPQuality)
-# Copyright: (C) 2024-2026 xykt (https://github.com/xykt)
+# Copyright: (C) 2023-2026 xykt (https://github.com/xykt)
 # License:   XYKT Network Copyleft and Sponsorship Preservation License v1.0
 #            (XYCS-1.0) - See LICENSE file in the project root for full terms.
 # MANDATORY NOTICE:
