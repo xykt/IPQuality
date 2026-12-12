@@ -15,7 +15,7 @@ AND NETWORK DEPLOYMENT
 1. Definitions
 
 1.1 "License" means Version 1.0 of the XYKT Network Copyleft and
-Sponsorship Preservation License (XSPL-1.0).
+Sponsorship Preservation License (XYCS-1.0).
 
 1.2 "Original Licensor" means xykt (https://github.com/xykt), the
 original copyright owner and author of the Original Project.
@@ -108,7 +108,7 @@ only if You satisfy all of the following conditions:
       official release of the Original Project.
   (b) Whole-Work Copyleft Licensing: The entire Derivative Work as a
       whole must be licensed at no charge to all third parties under the
-      exact terms of this License (XSPL-1.0).
+      exact terms of this License (XYCS-1.0).
   (c) Mandatory Sponsorship & URL Compliance: The Derivative Work must
       strictly satisfy every requirement of Article 5 (Mandatory
       Preservation of Latest Promotional Information) and Article 6
@@ -352,7 +352,7 @@ XYKT 网络强著佐权与赞助权益保护许可协议
 第一条  定义
 
 1.1 “本协议”：指《XYKT 网络强著佐权与赞助权益保护许可协议》1.0 版（简称
-    XSPL-1.0）。
+    XYCS-1.0）。
 
 1.2 “原始许可方”：指原项目的原始著作权人及作者 xykt
     （https://github.com/xykt）。
@@ -417,7 +417,7 @@ XYKT 网络强著佐权与赞助权益保护许可协议
         显著位置标明修改者身份、修改日期与改动摘要，并明确声明该衍生作品系
         非官方修改版本，而非原项目官方发布版本；
     (b) 整体同协议授权：衍生作品作为一个整体，必须免费向所有第三方按照本协
-        议（XSPL-1.0）完全相同的条款进行授权；
+        议（XYCS-1.0）完全相同的条款进行授权；
     (c) 推广与原项目网址强制合规：衍生作品必须严格、完整地履行本协议第五条
         （最新推广信息强制原样展示）及第六条（脚本报告强制展示原项目网址）
         的全部义务。
