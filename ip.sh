@@ -9,7 +9,7 @@
 # strictly preserve all latest sponsor ANSI displays (content, styling, timing,
 # and dimensions) verbatim, and display the Original Project URL in all reports.
 # ==============================================================================
-script_version="v2026-12-12"
+script_version="v2026-12-25"
 check_bash(){
 if ((BASH_VERSINFO[0]<4));then
 echo "ERROR: Bash version is lower than 4.0!"
@@ -715,7 +715,7 @@ show_progress_bar "$temp_info" $((40-8-${sinfo[ldatabase]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
 maxmind=()
-local RESPONSE=$(curl $CurlARG -Ls -$1 -m 10 "https://ipinfo.check.place/$IP?lang=$YY")
+local RESPONSE=$(curl $CurlARG -Ls -$1 -m 10 "https://api-by-xycs-1-license.check.place/$IP?lang=$YY")
 echo "$RESPONSE"|jq . >/dev/null 2>&1||RESPONSE=""
 if [[ -z $RESPONSE ]];then
 mode_lite=1
@@ -741,7 +741,7 @@ maxmind[country]=$(echo "$RESPONSE"|jq -r '.Country.Name')
 maxmind[regcountrycode]=$(echo "$RESPONSE"|jq -r '.Country.RegisteredCountry.IsoCode')
 maxmind[regcountry]=$(echo "$RESPONSE"|jq -r '.Country.RegisteredCountry.Name')
 if [[ $YY != "en" ]];then
-local backup_response=$(curl $CurlARG -s -$1 -m 10 "https://ipinfo.check.place/$IP?lang=en")
+local backup_response=$(curl $CurlARG -s -$1 -m 10 "https://api-by-xycs-1-license.check.place/$IP?lang=en")
 [[ ${maxmind[asn]} == "null" ]]&&maxmind[asn]=$(echo "$backup_response"|jq -r '.ASN.AutonomousSystemNumber')
 [[ ${maxmind[org]} == "null" ]]&&maxmind[org]=$(echo "$backup_response"|jq -r '.ASN.AutonomousSystemOrganization')
 [[ ${maxmind[city]} == "null" ]]&&maxmind[city]=$(echo "$backup_response"|jq -r '.City.Name')
@@ -842,7 +842,7 @@ show_progress_bar "$temp_info" $((40-12-${sinfo[ldatabase]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
 scamalytics=()
-local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://ipinfo.check.place/$IP?db=scamalytics")
+local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://api-by-xycs-1-license.check.place/$IP?db=scamalytics")
 echo "$RESPONSE"|jq . >/dev/null 2>&1||RESPONSE=""
 scamalytics[countrycode]=$(echo "$RESPONSE"|jq -r '.external_datasources.maxmind_geolite2.ip_country_code')
 scamalytics[proxy]=$(echo "$RESPONSE"|jq -r '.external_datasources.firehol.is_proxy')
@@ -936,7 +936,7 @@ show_progress_bar "$temp_info" $((40-6-${sinfo[ldatabase]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
 ipapi=()
-local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://ipinfo.check.place/$IP?db=ipapi")
+local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://api-by-xycs-1-license.check.place/$IP?db=ipapi")
 echo "$RESPONSE"|jq . >/dev/null 2>&1||RESPONSE=""
 [[ -z $RESPONSE ]]&&return 1
 ipapi[usetype]=$(echo "$RESPONSE"|jq -r '.asn.type')
@@ -1003,7 +1003,7 @@ show_progress_bar "$temp_info" $((40-10-${sinfo[ldatabase]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
 abuseipdb=()
-local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://ipinfo.check.place/$IP?db=abuseipdb")
+local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://api-by-xycs-1-license.check.place/$IP?db=abuseipdb")
 echo "$RESPONSE"|jq . >/dev/null 2>&1||RESPONSE=""
 abuseipdb[usetype]=$(echo "$RESPONSE"|jq -r '.data.usageType')
 shopt -s nocasematch
@@ -1053,7 +1053,7 @@ show_progress_bar "$temp_info" $((40-12-${sinfo[ldatabase]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
 ip2location=()
-local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://ipinfo.check.place/$IP?db=ip2location")
+local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://api-by-xycs-1-license.check.place/$IP?db=ip2location")
 echo "$RESPONSE"|jq . >/dev/null 2>&1||RESPONSE=""
 ip2location[usetype]=$(echo "$RESPONSE"|jq -r '.usage_type')
 ip2location[comtype]=$(echo "$RESPONSE"|jq -r '.as_info.as_usage_type')
@@ -1194,7 +1194,7 @@ show_progress_bar "$temp_info" $((40-7-${sinfo[ldatabase]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
 ipdata=()
-local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://ipinfo.check.place/$IP?db=ipdata")
+local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://api-by-xycs-1-license.check.place/$IP?db=ipdata")
 echo "$RESPONSE"|jq . >/dev/null 2>&1||RESPONSE=""
 ipdata[countrycode]=$(echo "$RESPONSE"|jq -r '.country_code')
 ipdata[proxy]=$(echo "$RESPONSE"|jq -r '.threat.is_proxy')
