@@ -2080,7 +2080,7 @@ claude[uregion]="$(Format_Media_Region "$countryCode" "red")"
 claude[utype]="${smedia[nodata]}"
 ;;
 *)claude[ustatus]="${smedia[bad]}"
-claude[uregion]="$(Format_Media_Region "$countryCode")"
+claude[uregion]="${smedia[nodata]}"
 claude[utype]="${smedia[nodata]}"
 esac
 }
@@ -2169,7 +2169,7 @@ gemini[uregion]="$(Format_Media_Region "$countryCode")"
 gemini[utype]="$resultunlocktype"
 else
 gemini[ustatus]="${smedia[bad]}"
-gemini[uregion]="$(Format_Media_Region "$countryCode")"
+gemini[uregion]="${smedia[nodata]}"
 gemini[utype]="${smedia[nodata]}"
 fi
 }
@@ -2274,7 +2274,7 @@ metaai[uregion]="$(Format_Media_Region "$countryCode")"
 metaai[utype]="${smedia[nodata]}"
 else
 metaai[ustatus]="${smedia[bad]}"
-metaai[uregion]="$(Format_Media_Region "$countryCode")"
+metaai[uregion]="${smedia[nodata]}"
 metaai[utype]="${smedia[nodata]}"
 fi
 }
@@ -2386,7 +2386,7 @@ home_code=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL -o /dev/null --max
 fi
 if [[ $home_code == "403" ]];then
 wikipedia[ustatus]="${smedia[no]}"
-wikipedia[uregion]="$(Format_Media_Region "$reg")"
+wikipedia[uregion]="$(Format_Media_Region "$reg" "red")"
 wikipedia[utype]="${smedia[nodata]}"
 elif [[ $home_code == "200" ]];then
 wikipedia[ustatus]="${smedia[readonly]}"
@@ -2394,7 +2394,7 @@ wikipedia[uregion]="$(Format_Media_Region "$reg")"
 wikipedia[utype]="$resultunlocktype"
 else
 wikipedia[ustatus]="${smedia[bad]}"
-wikipedia[uregion]="$(Format_Media_Region "$reg")"
+wikipedia[uregion]="${smedia[nodata]}"
 wikipedia[utype]="${smedia[nodata]}"
 fi
 elif [[ $edit_code == "200" && -n $tmpresult ]];then
@@ -2403,7 +2403,7 @@ wikipedia[uregion]="$(Format_Media_Region "$reg")"
 wikipedia[utype]="$resultunlocktype"
 else
 wikipedia[ustatus]="${smedia[bad]}"
-wikipedia[uregion]="$(Format_Media_Region "$reg")"
+wikipedia[uregion]="${smedia[nodata]}"
 wikipedia[utype]="${smedia[nodata]}"
 fi
 }
