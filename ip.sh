@@ -1,7 +1,7 @@
 #!/bin/bash
 # ==============================================================================
 # Project:   IPQuality (https://github.com/xykt/IPQuality)
-# Copyright: (C) 2023-2026 xykt (https://github.com/xykt)
+# Copyright: (C) 2023-2027 xykt (https://github.com/xykt)
 # License:   XYKT Network Copyleft and Sponsorship Preservation License v1.0
 #            (XYCS-1.0) - See LICENSE file in the project root for full terms.
 # MANDATORY NOTICE:
@@ -9,7 +9,7 @@
 # strictly preserve all latest sponsor ANSI displays (content, styling, timing,
 # and dimensions) verbatim, and display the Original Project URL in all reports.
 # ==============================================================================
-script_version="v2026-12-25"
+script_version="v2027-01-01"
 check_bash(){
 if ((BASH_VERSINFO[0]<4));then
 echo "ERROR: Bash version is lower than 4.0!"
@@ -528,11 +528,11 @@ local random_browser_index=$((RANDOM%${#browsers_keys[@]}))
 local browser=${browsers_keys[random_browser_index]}
 case $browser in
 Chrome)local versions=(${browsers[Chrome]})
-local version=${versions[RANDOM%${#versions[@]}]}
+local version=${versions[$RANDOM%${#versions[@]}]}
 UA_Browser="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$version Safari/537.36"
 ;;
 Firefox)local versions=(${browsers[Firefox]})
-local version=${versions[RANDOM%${#versions[@]}]}
+local version=${versions[$RANDOM%${#versions[@]}]}
 UA_Browser="Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:$version) Gecko/20100101 Firefox/$version"
 esac
 }
@@ -665,7 +665,7 @@ calc_padding(){
 local input_text="$1"
 local total_width=$2
 local title_length=$(calculate_display_width "$input_text")
-local left_padding=$(((total_width-title_length)/2))
+local left_padding=$(((total_width - title_length)/2))
 if [[ $left_padding -gt 0 ]];then
 PADDING=$(printf '%*s' $left_padding)
 else
@@ -1506,41 +1506,211 @@ local result1=$(Check_DNS_1 "www.netflix.com")
 local result2=$(Check_DNS_2 "www.netflix.com")
 local result3=$(Check_DNS_3 "netflix.com")
 local resultunlocktype=$(Get_Unlock_Type $result1 $result2 $result3)
-local result1="" result2=""
-local rc1=0 rc2=0
-result1=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -fsL -X GET --max-time 10 --tlsv1.3 "https://www.netflix.com/title/81280792" 2>&1)||rc1=$?
-result2=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -fsL -X GET --max-time 10 --tlsv1.3 "https://www.netflix.com/title/70143836" 2>&1)||rc2=$?
-if [[ $1 == "6" && ($rc1 -eq 6 || $rc2 -eq 6) ]];then
+local orig_resp="" lic_resp="" orig_body="" lic_body=""
+local orig_code="" lic_code="" orig_url="" lic_url=""
+local orig_rc=0 lic_rc=0
+local orig_state="bad" lic_state="bad"
+orig_resp=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --compressed --max-time 10 --tlsv1.3 \
+-H "Accept-Language: en-US,en;q=0.9" \
+-w "\n%{http_code}\n%{url_effective}" "https://www.netflix.com/title/80057281" 2>/dev/null)||orig_rc=$?
+if [[ $1 == "6" && $orig_rc -eq 6 ]];then
 netflix[ustatus]="${smedia[noipv6]}"
 netflix[uregion]="${smedia[nodata]}"
 netflix[utype]="${smedia[nodata]}"
 return
 fi
-if [ -z "$result1" ]||[ -z "$result2" ];then
-netflix[ustatus]="${smedia[bad]}"
+lic_resp=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --compressed --max-time 10 --tlsv1.3 \
+-H "Accept-Language: en-US,en;q=0.9" \
+-w "\n%{http_code}\n%{url_effective}" "https://www.netflix.com/title/70143836" 2>/dev/null)||lic_rc=$?
+if [[ $1 == "6" && $lic_rc -eq 6 ]];then
+netflix[ustatus]="${smedia[noipv6]}"
 netflix[uregion]="${smedia[nodata]}"
 netflix[utype]="${smedia[nodata]}"
 return
 fi
-region=$(echo "$result1"|sed -n 's/.*"id":"\([^"]*\)".*"countryName":"[^"]*".*/\1/p'|head -n1)
-[[ -n $region ]]&&region=$(echo "$result2"|sed -n 's/.*"id":"\([^"]*\)".*"countryName":"[^"]*".*/\1/p'|head -n1)
-result1=$(echo $result1|grep 'Oh no!')
-result2=$(echo $result2|grep 'Oh no!')
-if [ -n "$result1" ]&&[ -n "$result2" ];then
-netflix[ustatus]="${smedia[org]}"
-netflix[uregion]="  [$region]   "
-netflix[utype]="$resultunlocktype"
+local idx probe_rc probe_resp p_url p_code p_body p_host p_path p_lc p_state
+for idx in 1 2;do
+if [[ $idx -eq 1 ]];then
+probe_rc=$orig_rc
+probe_resp="$orig_resp"
+else
+probe_rc=$lic_rc
+probe_resp="$lic_resp"
+fi
+p_url="" p_code="" p_body="" p_host="" p_path="" p_state="bad"
+if [[ $probe_rc -ne 28 && $probe_rc -ne 18 && -n $probe_resp ]];then
+p_url=$(printf '%s\n' "$probe_resp"|tail -n 1|tr -d '\r')
+p_code=$(printf '%s\n' "$probe_resp"|tail -n 2|head -n 1|tr -d '\r')
+p_body=$(printf '%s\n' "$probe_resp"|sed '$d'|sed '$d')
+fi
+if [[ -n $p_url ]];then
+p_host="${p_url#*://}"
+p_host="${p_host%%/*}"
+p_host="${p_host%%\?*}"
+p_host="${p_host%%:*}"
+p_host="${p_host,,}"
+if [[ $p_url == *"://"*/* ]];then
+p_path="/${p_url#*://*/}"
+p_path="${p_path%%\?*}"
+p_path="${p_path%%#*}"
+p_path="${p_path,,}"
+fi
+fi
+if [[ -n $p_code && $p_code != "000" && $p_host =~ (^|\.)netflix\.com$ ]];then
+p_lc="${p_body,,}"
+if [[ $p_code == "429" ]];then
+p_state="limited"
+elif [[ $p_code =~ ^5[0-9]{2}$ ]];then
+p_state="bad"
+elif [[ $p_code == "403" || $p_code == "451" || $p_path == *"/notavailable"* || $p_body == *"NSEZ-403"* ]];then
+p_state="block"
+elif [[ $p_path =~ /(login|signup)($|/) && ! $p_path =~ /(title|watch)/ ]];then
+p_state="bad"
+elif [[ $p_code == "404" ]]||[[ ($p_body == *"Oh no!"* || $p_lc == *"this title is not available"* || $p_lc == *"not available to watch"* || $p_lc == *"page not found"* || $p_lc == *"lost your way?"*) && $p_lc == *"netflix"* ]];then
+p_state="miss"
+elif [[ $p_code == "200" && $p_path =~ /(title|watch)/ ]]&&[[ $p_body == *"nsExp"* || $p_body == *"reactContext"* || $p_body == *"videoId"* || $p_body == *"titleId"* || $p_body == *"netflix.com/watch"* || $p_body == *"netflix.com/title/"* ]];then
+p_state="ok"
+fi
+fi
+if [[ $idx -eq 1 ]];then
+orig_code="$p_code"
+orig_url="$p_url"
+orig_body="$p_body"
+orig_state="$p_state"
+else
+lic_code="$p_code"
+lic_url="$p_url"
+lic_body="$p_body"
+lic_state="$p_state"
+fi
+done
+if [[ $orig_state == "ok" && $lic_state == "bad" ]];then
+lic_rc=0
+lic_resp=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --compressed --max-time 10 --tlsv1.3 \
+-H "Accept-Language: en-US,en;q=0.9" \
+-w "\n%{http_code}\n%{url_effective}" "https://www.netflix.com/title/70143836" 2>/dev/null)||lic_rc=$?
+if [[ $lic_rc -ne 28 && $lic_rc -ne 18 && -n $lic_resp ]];then
+lic_url=$(printf '%s\n' "$lic_resp"|tail -n 1|tr -d '\r')
+lic_code=$(printf '%s\n' "$lic_resp"|tail -n 2|head -n 1|tr -d '\r')
+lic_body=$(printf '%s\n' "$lic_resp"|sed '$d'|sed '$d')
+p_host="${lic_url#*://}"
+p_host="${p_host%%/*}"
+p_host="${p_host%%\?*}"
+p_host="${p_host%%:*}"
+p_host="${p_host,,}"
+p_path=""
+if [[ $lic_url == *"://"*/* ]];then
+p_path="/${lic_url#*://*/}"
+p_path="${p_path%%\?*}"
+p_path="${p_path%%#*}"
+p_path="${p_path,,}"
+fi
+if [[ -n $lic_code && $lic_code != "000" && $p_host =~ (^|\.)netflix\.com$ ]];then
+p_lc="${lic_body,,}"
+if [[ $lic_code == "429" ]];then
+lic_state="limited"
+elif [[ $lic_code == "403" || $lic_code == "451" || $p_path == *"/notavailable"* || $lic_body == *"NSEZ-403"* ]];then
+lic_state="block"
+elif [[ $lic_code == "404" ]]||[[ ($lic_body == *"Oh no!"* || $p_lc == *"this title is not available"* || $p_lc == *"not available to watch"* || $p_lc == *"page not found"* || $p_lc == *"lost your way?"*) && $p_lc == *"netflix"* ]];then
+lic_state="miss"
+elif [[ $lic_code == "200" && $p_path =~ /(title|watch)/ ]]&&[[ $lic_body == *"nsExp"* || $lic_body == *"reactContext"* || $lic_body == *"videoId"* || $lic_body == *"titleId"* || $lic_body == *"netflix.com/watch"* || $lic_body == *"netflix.com/title/"* ]];then
+lic_state="ok"
+fi
+fi
+fi
+fi
+if [[ $orig_state == "ok" && $lic_state == "miss" ]];then
+local alt_rc=0 alt_resp="" alt_url="" alt_code="" alt_body=""
+alt_resp=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --compressed --max-time 10 --tlsv1.3 \
+-H "Accept-Language: en-US,en;q=0.9" \
+-w "\n%{http_code}\n%{url_effective}" "https://www.netflix.com/title/81280792" 2>/dev/null)||alt_rc=$?
+if [[ $alt_rc -ne 28 && $alt_rc -ne 18 && -n $alt_resp ]];then
+alt_url=$(printf '%s\n' "$alt_resp"|tail -n 1|tr -d '\r')
+alt_code=$(printf '%s\n' "$alt_resp"|tail -n 2|head -n 1|tr -d '\r')
+alt_body=$(printf '%s\n' "$alt_resp"|sed '$d'|sed '$d')
+p_host="${alt_url#*://}"
+p_host="${p_host%%/*}"
+p_host="${p_host%%\?*}"
+p_host="${p_host%%:*}"
+p_host="${p_host,,}"
+p_path=""
+if [[ $alt_url == *"://"*/* ]];then
+p_path="/${alt_url#*://*/}"
+p_path="${p_path%%\?*}"
+p_path="${p_path%%#*}"
+p_path="${p_path,,}"
+fi
+if [[ $alt_code == "200" && $p_host =~ (^|\.)netflix\.com$ && $p_path =~ /(title|watch)/ ]]&&[[ $alt_body != *"Oh no!"* ]]&&[[ $alt_body == *"nsExp"* || $alt_body == *"reactContext"* || $alt_body == *"videoId"* || $alt_body == *"titleId"* || $alt_body == *"netflix.com/watch"* || $alt_body == *"netflix.com/title/"* ]];then
+lic_state="ok"
+lic_body="$alt_body"
+lic_url="$alt_url"
+fi
+fi
+fi
+local region="" body_src url_src
+for body_src in "$lic_body" "$orig_body";do
+[[ -n $region || -z $body_src ]]&&continue
+region=$(printf '%s\n' "$body_src"|awk '{
+            if (match($0, /"id":"[A-Za-z][A-Za-z]"[^}]*"countryName":/)) {
+                print toupper(substr($0, RSTART + 6, 2)); exit
+            }
+            if (match($0, /"country(Code)?":"[A-Za-z][A-Za-z]"/)) {
+                s = substr($0, RSTART, RLENGTH)
+                sub(/.*:"/, "", s); sub(/"$/, "", s)
+                print toupper(s); exit
+            }
+            if (match($0, /data-country="[A-Za-z][A-Za-z]"/)) {
+                print toupper(substr($0, RSTART + 14, 2)); exit
+            }
+        }')
+done
+if [[ -z $region ]];then
+for url_src in "$lic_url" "$orig_url";do
+[[ -n $region || -z $url_src ]]&&continue
+p_path=""
+if [[ $url_src == *"://"*/* ]];then
+p_path="/${url_src#*://*/}"
+p_path="${p_path%%\?*}"
+p_path="${p_path%%#*}"
+p_path="${p_path,,}"
+fi
+if [[ $p_path =~ ^/([a-z]{2})(-[a-z]{2})?/(title|watch)/ ]];then
+region="${BASH_REMATCH[1]^^}"
+elif [[ $p_path =~ ^/(title|watch)/ && ($orig_state == "ok" || $lic_state == "ok") ]];then
+region="US"
+fi
+done
+fi
+region="${region^^}"
+[[ $region == "UK" ]]&&region="GB"
+[[ $region =~ ^[A-Z]{2}$ && ! $region =~ ^(XX|ZZ|EU|AP)$ ]]||region=""
+if [[ $region == "CN" && $orig_state != "ok" && $lic_state != "ok" ]];then
+netflix[ustatus]="${smedia[cn]}"
+netflix[uregion]="$(Format_Media_Region "CN" "red")"
+netflix[utype]="${smedia[nodata]}"
 return
 fi
-if [ -z "$result1" ]||[ -z "$result2" ];then
+if [[ $lic_state == "ok" ]];then
 netflix[ustatus]="${smedia[yes]}"
-netflix[uregion]="  [$region]   "
+netflix[uregion]="$(Format_Media_Region "$region")"
 netflix[utype]="$resultunlocktype"
-return
-fi
+elif [[ $orig_state == "ok" && ($lic_state == "miss" || $lic_state == "block") ]];then
+netflix[ustatus]="${smedia[org]}"
+netflix[uregion]="$(Format_Media_Region "$region")"
+netflix[utype]="$resultunlocktype"
+elif [[ $orig_state == "limited" || $lic_state == "limited" ]];then
+netflix[ustatus]="${smedia[limited]}"
+netflix[uregion]="$(Format_Media_Region "$region")"
+netflix[utype]="${smedia[nodata]}"
+elif [[ $orig_state == "block" || $lic_state == "block" || ($orig_state == "miss" && $lic_state == "miss") ]];then
 netflix[ustatus]="${smedia[no]}"
 netflix[uregion]="${smedia[nodata]}"
 netflix[utype]="${smedia[nodata]}"
+else
+netflix[ustatus]="${smedia[bad]}"
+netflix[uregion]="${smedia[nodata]}"
+netflix[utype]="${smedia[nodata]}"
+fi
 }
 function MediaUnlockTest_YouTube_Premium(){
 local temp_info="$Font_Cyan$Font_B${sinfo[media]}${Font_I}Youtube $Font_Suffix"
@@ -1559,51 +1729,108 @@ local checkunlockurl="www.youtube.com"
 local result1=$(Check_DNS_1 $checkunlockurl)
 local result3=$(Check_DNS_3 $checkunlockurl)
 local resultunlocktype=$(Get_Unlock_Type $result1 $result3)
-local tmpresult=""
+local yt_cookie="YSC=BiCUU3-5Gdk; CONSENT=YES+cb.20220301-11-p0.en+FX+700; SOCS=CAISHAgBEhJnd3NfMjAyNDA1MTUtMF9SQzIaAmVuIAEaBgiAo_2xBg; GPS=1; VISITOR_INFO1_LIVE=4VwPMkB7W5A; PREF=tz=Asia.Shanghai; _gcl_au=1.1.1809531354.1646633279"
+local tmpresult="" http_code="" final_url="" page_body="" final_host=""
 local rc=0
-tmpresult=$(curl $CurlARG -$1 --max-time 10 -sSL -H "Accept-Language: en" -b "YSC=BiCUU3-5Gdk; CONSENT=YES+cb.20220301-11-p0.en+FX+700; GPS=1; VISITOR_INFO1_LIVE=4VwPMkB7W5A; PREF=tz=Asia.Shanghai; _gcl_au=1.1.1809531354.1646633279" "https://www.youtube.com/premium" 2>&1)||rc=$?
+tmpresult=$(curl $CurlARG -$1 --user-agent "$UA_Browser" --max-time 10 -sSL --compressed \
+-H "Accept-Language: en-US,en;q=0.9" -b "$yt_cookie" \
+-w "\n%{http_code}\n%{url_effective}" "https://www.youtube.com/premium" 2>/dev/null)||rc=$?
 if [[ $1 == "6" && $rc -eq 6 ]];then
 youtube[ustatus]="${smedia[noipv6]}"
 youtube[uregion]="${smedia[nodata]}"
 youtube[utype]="${smedia[nodata]}"
 return
 fi
-if [[ $tmpresult == "curl"* ]];then
+if [[ $rc -eq 28 || $rc -eq 18 || -z $tmpresult ]];then
 youtube[ustatus]="${smedia[bad]}"
 youtube[uregion]="${smedia[nodata]}"
 youtube[utype]="${smedia[nodata]}"
 return
 fi
-local isCN=$(echo $tmpresult|grep 'www.google.cn')
-if [ -n "$isCN" ];then
+final_url=$(printf '%s\n' "$tmpresult"|tail -n 1|tr -d '\r')
+http_code=$(printf '%s\n' "$tmpresult"|tail -n 2|head -n 1|tr -d '\r')
+page_body=$(printf '%s\n' "$tmpresult"|sed '$d'|sed '$d')
+if [[ -z $http_code || $http_code == "000" ]];then
+youtube[ustatus]="${smedia[bad]}"
+youtube[uregion]="${smedia[nodata]}"
+youtube[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $final_url == *"google.cn"* || $final_url == *"youtube.cn"* || $page_body == *"www.google.cn"* ]];then
 youtube[ustatus]="${smedia[cn]}"
-youtube[uregion]="  $Font_Red[CN]$Font_Green   "
+youtube[uregion]="$(Format_Media_Region "CN" "red")"
 youtube[utype]="${smedia[nodata]}"
 return
 fi
-local isNotAvailable=$(echo $tmpresult|grep 'Premium is not available in your country')
-local region=$(echo $tmpresult|sed -n 's/.*"contentRegion":"\([^"]*\)".*/\1/p')
-local isAvailable=$(echo $tmpresult|grep 'ad-free')
-if [ -n "$isNotAvailable" ];then
-youtube[ustatus]="${smedia[noprem]}"
+local url_lc="${final_url,,}"
+local body_lc="${page_body,,}"
+if [[ $url_lc == *"google.com/sorry"* || $body_lc == *"google.com/sorry"* || $body_lc == *"unusual traffic from your computer network"* ]]||[[ ($http_code != "200" || $page_body != *"ytInitialData"*) && ($body_lc == *"class=\"g-recaptcha\""* || $body_lc == *"id=\"captcha-form\""* || $body_lc == *"recaptcha/api.js"*) ]];then
+youtube[ustatus]="${smedia[captcha]}"
 youtube[uregion]="${smedia[nodata]}"
 youtube[utype]="${smedia[nodata]}"
 return
-elif [ -n "$isAvailable" ]&&[ -n "$region" ];then
-youtube[ustatus]="${smedia[yes]}"
-youtube[uregion]="  [$region]   "
-youtube[utype]="$resultunlocktype"
-return
-elif [ -z "$region" ]&&[ -n "$isAvailable" ];then
-youtube[ustatus]="${smedia[yes]}"
+fi
+if [[ $http_code == "429" ]];then
+youtube[ustatus]="${smedia[limited]}"
 youtube[uregion]="${smedia[nodata]}"
-youtube[utype]="$resultunlocktype"
+youtube[utype]="${smedia[nodata]}"
 return
-else
+fi
+if [[ $http_code =~ ^5[0-9]{2}$ ]];then
 youtube[ustatus]="${smedia[bad]}"
 youtube[uregion]="${smedia[nodata]}"
 youtube[utype]="${smedia[nodata]}"
+return
 fi
+final_host="${final_url#*://}"
+final_host="${final_host%%/*}"
+final_host="${final_host%%\?*}"
+final_host="${final_host%%:*}"
+final_host="${final_host,,}"
+if [[ ! $final_host =~ (^|\.)(youtube|google)\.com$ ]]||[[ $url_lc =~ (accounts\.google\.|consent\.google\.|consent\.youtube\.|/servicelogin) ]];then
+youtube[ustatus]="${smedia[bad]}"
+youtube[uregion]="${smedia[nodata]}"
+youtube[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code == "403" || $http_code == "451" ]];then
+youtube[ustatus]="${smedia[no]}"
+youtube[uregion]="${smedia[nodata]}"
+youtube[utype]="${smedia[nodata]}"
+return
+fi
+local region=""
+region=$(printf '%s\n' "$page_body"|awk '{
+        if (match($0, /"INNERTUBE_CONTEXT_GL":"[A-Za-z][A-Za-z]"/)) {
+            print toupper(substr($0, RSTART + RLENGTH - 3, 2)); exit
+        }
+        if (match($0, /"contentRegion":"[A-Za-z][A-Za-z]"/)) {
+            print toupper(substr($0, RSTART + RLENGTH - 3, 2)); exit
+        }
+    }')
+[[ $region == "UK" ]]&&region="GB"
+[[ $region =~ ^[A-Z]{2}$ && ! $region =~ ^(XX|ZZ|EU|AP)$ ]]||region=""
+if [[ $region == "CN" ]];then
+youtube[ustatus]="${smedia[cn]}"
+youtube[uregion]="$(Format_Media_Region "CN" "red")"
+youtube[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $body_lc == *"premium is not available in your country"* ]];then
+youtube[ustatus]="${smedia[noprem]}"
+youtube[uregion]="$(Format_Media_Region "$region")"
+youtube[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code == "200" ]]&&[[ $page_body == *"ytInitialData"* || $page_body == *"INNERTUBE_API_KEY"* || $body_lc == *"ad-free"* ]]&&[[ $body_lc == *"youtube premium"* || $body_lc == *"ad-free"* ]];then
+youtube[ustatus]="${smedia[yes]}"
+youtube[uregion]="$(Format_Media_Region "$region")"
+youtube[utype]="$resultunlocktype"
+return
+fi
+youtube[ustatus]="${smedia[bad]}"
+youtube[uregion]="${smedia[nodata]}"
+youtube[utype]="${smedia[nodata]}"
 }
 function MediaUnlockTest_PrimeVideo_Region(){
 local temp_info="$Font_Cyan$Font_B${sinfo[media]}${Font_I}Amazon $Font_Suffix"
@@ -1622,33 +1849,138 @@ local checkunlockurl="www.primevideo.com"
 local result1=$(Check_DNS_1 $checkunlockurl)
 local result3=$(Check_DNS_3 $checkunlockurl)
 local resultunlocktype=$(Get_Unlock_Type $result1 $result3)
-local tmpresult=""
-local rc=0
-tmpresult=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sL --max-time 10 "https://www.primevideo.com" 2>&1)||rc=$?
-if [[ $1 == "6" && ($rc -eq 6 || -z $tmpresult || $tmpresult == "curl"*) ]];then
+local tmpresult="" http_code="" final_url="" page_body="" waf_action=""
+local hdr_file="" rc=0 attempt=0
+for attempt in 1 2;do
+rc=0
+tmpresult=""
+http_code=""
+final_url=""
+page_body=""
+waf_action=""
+hdr_file=$(mktemp 2>/dev/null||true)
+if [[ -n $hdr_file ]];then
+tmpresult=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --compressed --max-time 10 \
+-H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8" \
+-H "Accept-Language: en-US,en;q=0.9" \
+-H "Sec-Fetch-Dest: document" -H "Sec-Fetch-Mode: navigate" -H "Sec-Fetch-Site: none" \
+-H "Upgrade-Insecure-Requests: 1" \
+-D "$hdr_file" -w "\n%{http_code}\n%{url_effective}" "https://www.primevideo.com/" 2>/dev/null)||rc=$?
+waf_action=$(awk 'tolower($0) ~ /^x-amzn-waf-action:/ {sub(/^[^:]*:[[:space:]]*/, ""); gsub(/\r/, ""); print tolower($0); exit}' "$hdr_file" 2>/dev/null||true)
+rm -f "$hdr_file"
+else
+tmpresult=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --compressed --max-time 10 \
+-H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8" \
+-H "Accept-Language: en-US,en;q=0.9" \
+-H "Sec-Fetch-Dest: document" -H "Sec-Fetch-Mode: navigate" -H "Sec-Fetch-Site: none" \
+-H "Upgrade-Insecure-Requests: 1" \
+-w "\n%{http_code}\n%{url_effective}" "https://www.primevideo.com/" 2>/dev/null)||rc=$?
+fi
+if [[ $1 == "6" && $rc -eq 6 ]];then
 amazon[ustatus]="${smedia[noipv6]}"
 amazon[uregion]="${smedia[nodata]}"
 amazon[utype]="${smedia[nodata]}"
 return
 fi
-if [[ $tmpresult == "curl"* ]];then
+if [[ $rc -ne 28 && $rc -ne 18 && -n $tmpresult ]];then
+final_url=$(printf '%s\n' "$tmpresult"|tail -n 1|tr -d '\r')
+http_code=$(printf '%s\n' "$tmpresult"|tail -n 2|head -n 1|tr -d '\r')
+page_body=$(printf '%s\n' "$tmpresult"|sed '$d'|sed '$d')
+fi
+if [[ -n $http_code && $http_code != "000" && ! $http_code =~ ^5[0-9]{2}$ ]];then
+break
+fi
+done
+if [[ $rc -eq 28 || $rc -eq 18 || -z $http_code || $http_code == "000" ]];then
 amazon[ustatus]="${smedia[bad]}"
 amazon[uregion]="${smedia[nodata]}"
 amazon[utype]="${smedia[nodata]}"
 return
 fi
-local result=$(echo $tmpresult|grep -o -E '"currentTerritory":\s*"[A-Z]{2}"'|head -n 1|cut -d'"' -f4)
-if [ -n "$result" ];then
-amazon[ustatus]="${smedia[yes]}"
-amazon[uregion]="  [$result]   "
-amazon[utype]="$resultunlocktype"
+local final_host="${final_url#*://}"
+final_host="${final_host%%/*}"
+final_host="${final_host%%\?*}"
+final_host="${final_host%%:*}"
+final_host="${final_host,,}"
+if [[ ! $final_host =~ (^|\.)primevideo\.com$ && ! $final_host =~ (^|\.)amazon\.[a-z.]+$ ]];then
+amazon[ustatus]="${smedia[bad]}"
+amazon[uregion]="${smedia[nodata]}"
+amazon[utype]="${smedia[nodata]}"
 return
+fi
+if [[ $http_code =~ ^5[0-9]{2}$ ]];then
+amazon[ustatus]="${smedia[bad]}"
+amazon[uregion]="${smedia[nodata]}"
+amazon[utype]="${smedia[nodata]}"
+return
+fi
+local body_lc="${page_body,,}"
+local url_lc="${final_url,,}"
+if [[ $waf_action == "captcha" || $waf_action == "challenge" || $http_code == "202" ]]||[[ $page_body == *"validateCaptcha"* || $page_body == *"opfcaptcha.amazon.com"* || $page_body == *"api-services-support@amazon.com"* || $page_body == *"awsWafCookieDomainList"* || $page_body == *"gokuProps"* || $body_lc == *"enter the characters you see below"* ]];then
+amazon[ustatus]="${smedia[captcha]}"
+amazon[uregion]="${smedia[nodata]}"
+amazon[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code == "429" ]];then
+amazon[ustatus]="${smedia[limited]}"
+amazon[uregion]="${smedia[nodata]}"
+amazon[utype]="${smedia[nodata]}"
+return
+fi
+local region=""
+region=$(printf '%s\n' "$page_body"|awk '{
+        if (match($0, /"currentTerritory"[[:space:]]*:[[:space:]]*"[A-Za-z][A-Za-z]"/)) {
+            print toupper(substr($0, RSTART + RLENGTH - 3, 2))
+            exit
+        }
+    }')
+[[ $region == "UK" ]]&&region="GB"
+[[ $region =~ ^[A-Z]{2}$ && ! $region =~ ^(XX|ZZ|EU|AP)$ ]]||region=""
+if [[ $body_lc == *"website temporarily unavailable"* || $body_lc == *"service unavailable"* || $body_lc == *"something went wrong on our end"* ]];then
+amazon[ustatus]="${smedia[bad]}"
+amazon[uregion]="${smedia[nodata]}"
+amazon[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code == "403" || $http_code == "451" || $waf_action == "block" ]]||[[ $url_lc =~ /(service[-_]?restricted|georestricted|geo[-_]?blocked)(/|\?|$) ]]||[[ $page_body == *"ATVServiceRestricted"* || $page_body == *"ServiceRestricted"* || $page_body == *"ATVGeoRestricted"* || $body_lc == *"service-restricted"* || $body_lc == *'"isservicerestricted":true'* || $body_lc == *'"isgeorestricted":true'* || $body_lc == *"prime video is not available in your"* || $body_lc == *"service area restriction"* ]];then
+if [[ $region == "CN" ]];then
+amazon[ustatus]="${smedia[cn]}"
+amazon[uregion]="$(Format_Media_Region "CN" "red")"
 else
+amazon[ustatus]="${smedia[no]}"
+amazon[uregion]="${smedia[nodata]}"
+fi
+amazon[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $region == "CN" ]];then
+amazon[ustatus]="${smedia[cn]}"
+amazon[uregion]="$(Format_Media_Region "CN" "red")"
+amazon[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $region =~ ^(CU|IR|KP|SY|RU|BY)$ ]];then
 amazon[ustatus]="${smedia[no]}"
 amazon[uregion]="${smedia[nodata]}"
 amazon[utype]="${smedia[nodata]}"
 return
 fi
+if [[ $http_code == "200" && -n $region ]];then
+amazon[ustatus]="${smedia[yes]}"
+amazon[uregion]="$(Format_Media_Region "$region")"
+amazon[utype]="$resultunlocktype"
+return
+fi
+if [[ $http_code == "200" && ($body_lc == *"primevideo"* || $body_lc == *"av-retail"*) ]];then
+amazon[ustatus]="${smedia[no]}"
+amazon[uregion]="${smedia[nodata]}"
+amazon[utype]="${smedia[nodata]}"
+return
+fi
+amazon[ustatus]="${smedia[bad]}"
+amazon[uregion]="${smedia[nodata]}"
+amazon[utype]="${smedia[nodata]}"
 }
 function MediaUnlockTest_Reddit(){
 local temp_info="$Font_Cyan$Font_B${sinfo[media]}${Font_I}Reddit $Font_Suffix"
@@ -1721,64 +2053,138 @@ local checkunlockurl="chat.openai.com"
 local result1=$(Check_DNS_1 $checkunlockurl)
 local result2=$(Check_DNS_2 $checkunlockurl)
 local result3=$(Check_DNS_3 $checkunlockurl)
-local checkunlockurl="ios.chat.openai.com"
+checkunlockurl="ios.chat.openai.com"
 local result4=$(Check_DNS_1 $checkunlockurl)
 local result5=$(Check_DNS_2 $checkunlockurl)
 local result6=$(Check_DNS_3 $checkunlockurl)
-local checkunlockurl="api.openai.com"
+checkunlockurl="api.openai.com"
 local result7=$(Check_DNS_1 $checkunlockurl)
 local result8=$(Check_DNS_3 $checkunlockurl)
 local resultunlocktype=$(Get_Unlock_Type $result1 $result2 $result3 $result4 $result5 $result6 $result7 $result8)
-local tmpresult1=$(curl $CurlARG -$1 -sS --max-time 10 'https://api.openai.com/compliance/cookie_requirements' -H 'authority: api.openai.com' -H 'accept: */*' -H 'accept-language: zh-CN,zh;q=0.9' -H 'authorization: Bearer null' -H 'content-type: application/json' -H 'origin: https://platform.openai.com' -H 'referer: https://platform.openai.com/' -H 'sec-ch-ua: "Microsoft Edge";v="119", "Chromium";v="119", "Not?A_Brand";v="24"' -H 'sec-ch-ua-mobile: ?0' -H 'sec-ch-ua-platform: "Windows"' -H 'sec-fetch-dest: empty' -H 'sec-fetch-mode: cors' -H 'sec-fetch-site: same-site' -H 'user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36 Edg/119.0.0.0' 2>&1)
-local tmpresult2=$(curl $CurlARG -$1 -sS --max-time 10 'https://ios.chat.openai.com/' -H 'authority: ios.chat.openai.com' -H 'accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7' -H 'accept-language: zh-CN,zh;q=0.9' -H 'sec-ch-ua: "Microsoft Edge";v="119", "Chromium";v="119", "Not?A_Brand";v="24"' -H 'sec-ch-ua-mobile: ?0' -H 'sec-ch-ua-platform: "Windows"' -H 'sec-fetch-dest: document' -H 'sec-fetch-mode: navigate' -H 'sec-fetch-site: none' -H 'sec-fetch-user: ?1' -H 'upgrade-insecure-requests: 1' -H 'user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36 Edg/119.0.0.0' 2>&1)
-local result1=$(echo $tmpresult1|grep unsupported_country)
-local result2=$(echo $tmpresult2|grep VPN)
-if [ -n "$result1" ];then
-code=$(curl $CurlARG -$1 -o /dev/null -sS --max-time 10 \
-'https://chatgpt.com/favicon.ico' \
--H 'accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8' \
--H 'authority: chatgpt.com' \
--H 'accept: */*' \
--H 'accept-language: zh-CN,zh;q=0.9' \
+local web_resp="" web_code="" web_body="" web_lc="" web_state="bad" web_rc=0
+local app_resp="" app_code="" app_body="" app_lc="" app_state="bad" app_rc=0
+local app_status="" app_status_normal=0
+local countryCode=""
+web_resp=$(curl $CurlARG -$1 -sS --max-time 10 -w "\n%{http_code}" 'https://api.openai.com/compliance/cookie_requirements' \
+-H 'accept: application/json, */*' \
+-H 'accept-language: en-US,en;q=0.9' \
 -H 'authorization: Bearer null' \
 -H 'content-type: application/json' \
--H 'origin: https://chatgpt.com' \
--H 'referer: https://chatgpt.com/' \
--H 'sec-ch-ua: "Microsoft Edge";v="119", "Chromium";v="119", "Not?A_Brand";v="24"' \
--H 'sec-ch-ua-mobile: ?0' \
--H 'sec-ch-ua-platform: "Windows"' \
--H 'sec-fetch-dest: empty' \
--H 'sec-fetch-mode: cors' \
--H 'sec-fetch-site: same-site' \
--H 'user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36 Edg/119.0.0.0' \
--w "%{http_code}" 2>&1)
-[[ $code != "403" ]]&&result1=""
+-H 'origin: https://platform.openai.com' \
+-H 'referer: https://platform.openai.com/' \
+--user-agent "$UA_Browser" 2>/dev/null)||web_rc=$?
+app_resp=$(curl $CurlARG -$1 -sS --max-time 10 -w "\n%{http_code}" 'https://ios.chat.openai.com/public-api/mobile/server_status/v1' \
+-H 'accept: application/json' \
+-H 'accept-language: en-US,en;q=0.9' \
+--user-agent 'ChatGPT/1.2024.352 (iPhone; iOS 18.2; Scale/3.00)' 2>/dev/null)||app_rc=$?
+if [[ $1 == "6" && $web_rc -eq 6 && $app_rc -eq 6 ]];then
+chatgpt[ustatus]="${smedia[noipv6]}"
+chatgpt[uregion]="${smedia[nodata]}"
+chatgpt[utype]="${smedia[nodata]}"
+return
 fi
-local countryCode="$(curl $CurlARG --max-time 10 -sS https://chat.openai.com/cdn-cgi/trace 2>&1|grep "loc="|awk -F= '{print $2}')"
-if [ -z "$result2" ]&&[ -z "$result1" ]&&[[ $tmpresult1 != "curl"* ]]&&[[ $tmpresult2 != "curl"* ]];then
-chatgpt[ustatus]="${smedia[yes]}"
-chatgpt[uregion]="  [$countryCode]   "
-chatgpt[utype]="$resultunlocktype"
-elif [ -n "$result2" ]&&[ -n "$result1" ];then
-chatgpt[ustatus]="${smedia[no]}"
-chatgpt[uregion]="${smedia[nodata]}"
+countryCode=$(curl $CurlARG -$1 --user-agent "$UA_Browser" --max-time 8 -sS "https://chatgpt.com/cdn-cgi/trace" 2>/dev/null|awk -F= '/^loc=/ {gsub(/\r/, "", $2); print toupper($2); exit}')
+if [[ -z $countryCode ]];then
+countryCode=$(curl $CurlARG -$1 --user-agent "$UA_Browser" --max-time 6 -sS "https://chat.openai.com/cdn-cgi/trace" 2>/dev/null|awk -F= '/^loc=/ {gsub(/\r/, "", $2); print toupper($2); exit}')
+fi
+[[ $countryCode == "UK" ]]&&countryCode="GB"
+[[ $countryCode =~ ^[A-Z]{2}$ && ! $countryCode =~ ^(XX|ZZ|T1|EU|AP)$ ]]||countryCode=""
+if [[ $web_rc -ne 28 && $web_rc -ne 18 && -n $web_resp ]];then
+web_code=$(printf '%s\n' "$web_resp"|tail -n 1|tr -d '\r')
+web_body=$(printf '%s\n' "$web_resp"|sed '$d')
+web_lc="${web_body,,}"
+if [[ -n $web_code && $web_code != "000" ]];then
+if [[ $web_code == "403" || $web_code == "503" ]]&&[[ $web_lc == *"just a moment..."* || $web_lc == *"__cf_chl_"* || $web_lc == *"/cdn-cgi/challenge-platform/"* ]];then
+web_state="captcha"
+elif [[ $web_code == "429" ]];then
+web_state="limited"
+elif [[ $web_code =~ ^5[0-9]{2}$ ]];then
+web_state="bad"
+elif [[ $web_lc == *"unsupported_country"* || $web_lc == *"country_not_supported"* || $web_code == "403" || $web_code == "451" ]];then
+web_state="block"
+elif [[ $web_code == "200" ]]&&printf '%s' "$web_body"|jq -e 'type == "object" and (has("cookie_consent_required") or has("need_cookie_consent") or has("require_cookie_consent") or has("country"))' >/dev/null 2>&1;then
+web_state="ok"
+elif [[ $web_code == "401" ]]&&printf '%s' "$web_body"|jq -e 'type == "object" and (has("error") or has("detail"))' >/dev/null 2>&1;then
+web_state="ok"
+fi
+fi
+fi
+if [[ $app_rc -ne 28 && $app_rc -ne 18 && -n $app_resp ]];then
+app_code=$(printf '%s\n' "$app_resp"|tail -n 1|tr -d '\r')
+app_body=$(printf '%s\n' "$app_resp"|sed '$d')
+app_lc="${app_body,,}"
+if [[ -n $app_code && $app_code != "000" ]];then
+if [[ $app_code == "403" || $app_code == "503" ]]&&[[ $app_lc == *"just a moment..."* || $app_lc == *"__cf_chl_"* || $app_lc == *"/cdn-cgi/challenge-platform/"* ]];then
+app_state="captcha"
+elif [[ $app_code == "429" ]];then
+app_state="limited"
+elif [[ $app_code =~ ^5[0-9]{2}$ ]];then
+app_state="bad"
+elif [[ $app_lc == *"unsupported_country"* || $app_lc == *"vpn"* || $app_lc == *"unusual activity"* || $app_code == "403" || $app_code == "451" ]];then
+app_state="block"
+elif [[ $app_code == "200" ]]&&printf '%s' "$app_body"|jq -e 'type == "object" and (.status | type == "string")' >/dev/null 2>&1;then
+app_status=$(printf '%s' "$app_body"|jq -r '.status // empty' 2>/dev/null|tr '[:upper:]' '[:lower:]')
+if [[ $app_status == "unsupported_country" || $app_status == "blocked" ]];then
+app_state="block"
+else
+app_state="ok"
+[[ $app_status == "normal" ]]&&app_status_normal=1
+fi
+elif [[ $app_code == "401" ]]&&printf '%s' "$app_body"|jq -e 'type == "object" and (has("detail") or has("error"))' >/dev/null 2>&1;then
+app_state="ok"
+fi
+fi
+fi
+if [[ $countryCode == "CN" ]];then
+chatgpt[ustatus]="${smedia[cn]}"
+chatgpt[uregion]="$(Format_Media_Region "CN" "red")"
 chatgpt[utype]="${smedia[nodata]}"
-elif [ -z "$result1" ]&&[ -n "$result2" ]&&[[ $tmpresult1 != "curl"* ]];then
+return
+fi
+if [[ $countryCode =~ ^(HK|MO|RU|BY|IR|KP|SY|CU)$ ]];then
+chatgpt[ustatus]="${smedia[no]}"
+chatgpt[uregion]="$(Format_Media_Region "$countryCode" "red")"
+chatgpt[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $web_state == "ok" && $app_state == "ok" ]];then
+chatgpt[ustatus]="${smedia[yes]}"
+chatgpt[uregion]="$(Format_Media_Region "$countryCode")"
+chatgpt[utype]="$resultunlocktype"
+elif [[ $web_state == "ok" ]];then
 chatgpt[ustatus]="${smedia[web]}"
-chatgpt[uregion]="  [$countryCode]   "
+chatgpt[uregion]="$(Format_Media_Region "$countryCode")"
 chatgpt[utype]="$resultunlocktype"
-elif [ -n "$result1" ]&&[ -z "$result2" ];then
+elif [[ $web_state == "block" ]];then
+if [[ $app_state == "ok" && $app_status_normal -eq 0 ]];then
 chatgpt[ustatus]="${smedia[app]}"
-chatgpt[uregion]="  [$countryCode]   "
+chatgpt[uregion]="$(Format_Media_Region "$countryCode")"
 chatgpt[utype]="$resultunlocktype"
-elif [[ $tmpresult1 == "curl"* ]]&&[ -n "$result2" ];then
+else
 chatgpt[ustatus]="${smedia[no]}"
-chatgpt[uregion]="${smedia[nodata]}"
+chatgpt[uregion]="$(Format_Media_Region "$countryCode" "red")"
 chatgpt[utype]="${smedia[nodata]}"
-elif [[ $1 -eq 6 ]]&&[ -z "$result2" ]&&[[ $tmpresult2 != "curl"* ]];then
+fi
+elif [[ $web_state == "captcha" ]];then
+chatgpt[ustatus]="${smedia[captcha]}"
+chatgpt[uregion]="$(Format_Media_Region "$countryCode")"
+chatgpt[utype]="${smedia[nodata]}"
+elif [[ $web_state == "limited" || $app_state == "limited" ]];then
+chatgpt[ustatus]="${smedia[limited]}"
+chatgpt[uregion]="$(Format_Media_Region "$countryCode")"
+chatgpt[utype]="${smedia[nodata]}"
+elif [[ $app_state == "captcha" ]];then
+chatgpt[ustatus]="${smedia[captcha]}"
+chatgpt[uregion]="$(Format_Media_Region "$countryCode")"
+chatgpt[utype]="${smedia[nodata]}"
+elif [[ $1 == "6" && $web_state == "bad" && $app_state == "ok" ]];then
 chatgpt[ustatus]="${smedia[yes]}"
-chatgpt[uregion]="  [$countryCode]   "
+chatgpt[uregion]="$(Format_Media_Region "$countryCode")"
 chatgpt[utype]="$resultunlocktype"
+elif [[ $web_state == "bad" && $app_state == "block" ]];then
+chatgpt[ustatus]="${smedia[no]}"
+chatgpt[uregion]="$(Format_Media_Region "$countryCode" "red")"
+chatgpt[utype]="${smedia[nodata]}"
 else
 chatgpt[ustatus]="${smedia[bad]}"
 chatgpt[uregion]="${smedia[nodata]}"
@@ -1814,22 +2220,37 @@ fi
 }
 function Check_DNS_Wildcard(){
 local target_domain="$1"
+local ip_ver="${2:-4}"
+local qtype="A"
+local pub_list=("1.1.1.1" "8.8.8.8")
+if [[ $ip_ver == "6" ]];then
+qtype="AAAA"
+pub_list=("2606:4700:4700::1111" "2001:4860:4860::8888")
+fi
 local probe_host="ipq$RANDOM$RANDOM.$target_domain"
-local local_ans
-local_ans=$(dig +time=2 +tries=1 "$probe_host" 2>/dev/null|awk -F'ANSWER: |, AUTHORITY:' '/ANSWER:/ {print $2; exit}')
+local local_ans=""
+local_ans=$(dig "$probe_host" "$qtype" +time=2 +tries=1 2>/dev/null|awk -F'ANSWER: |, AUTHORITY:' '/ANSWER:/ {print $2; exit}')
 if [[ -z $local_ans || $local_ans == "0" ]];then
 echo 1
 return
 fi
-local pub_dns pub_ans
-for pub_dns in "1.1.1.1" "8.8.8.8" "2606:4700:4700::1111";do
-pub_ans=$(dig +time=2 +tries=1 "@$pub_dns" "$probe_host" 2>/dev/null|awk -F'ANSWER: |, AUTHORITY:' '/ANSWER:/ {print $2; exit}')
+local pub_dns="" pub_out="" pub_ans="" pub_ok=0
+for pub_dns in "${pub_list[@]}";do
+pub_out=$(dig "@$pub_dns" "$probe_host" "$qtype" +time=2 +tries=1 2>/dev/null||true)
+if [[ $pub_out == *"status: NOERROR"* || $pub_out == *"status: NXDOMAIN"* ]];then
+pub_ok=1
+pub_ans=$(printf '%s\n' "$pub_out"|awk -F'ANSWER: |, AUTHORITY:' '/ANSWER:/ {print $2; exit}')
 if [[ -n $pub_ans && $pub_ans != "0" ]];then
 echo 1
 return
 fi
+fi
 done
+if [[ $pub_ok -eq 1 ]];then
 echo 0
+else
+echo 1
+fi
 }
 function Resolve_ISO3_To_ISO2(){
 local code3="${1^^}"
@@ -1949,40 +2370,80 @@ return
 fi
 local checkunlockurl="www.max.com"
 local result1=$(Check_DNS_1 "$checkunlockurl")
-local result3=$(Check_DNS_Wildcard "$checkunlockurl")
+local result3=$(Check_DNS_Wildcard "$checkunlockurl" "$1")
 local resultunlocktype=$(Get_Unlock_Type "$result1" "$result3")
-local tmpresult="" http_code="" payload="" region="" rc=0
-tmpresult=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSLi --max-time 10 -w "\n%{http_code}" "https://www.max.com/" 2>/dev/null)||rc=$?
-http_code=$(printf '%s\n' "$tmpresult"|tail -n 1|tr -d '\r')
-payload=$(printf '%s\n' "$tmpresult"|sed '$d')
-if [[ -z $http_code || $http_code == "000" ]]||[[ $1 == "6" && $rc -eq 6 ]];then
-if [[ $1 == "6" ]];then
+local tmpresult="" http_code="" final_url="" payload="" final_host="" region="" rc=0
+tmpresult=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSLi --compressed --max-time 10 \
+-w "\n%{http_code}\n%{url_effective}" "https://www.max.com/" 2>/dev/null)||rc=$?
+if [[ $1 == "6" && $rc -eq 6 ]];then
 hbomax[ustatus]="${smedia[noipv6]}"
-else
-hbomax[ustatus]="${smedia[bad]}"
-fi
 hbomax[uregion]="${smedia[nodata]}"
 hbomax[utype]="${smedia[nodata]}"
 return
 fi
-if [[ $http_code == "403" || $http_code == "451" || $payload == *"geo-availability"* ]];then
+if [[ $rc -eq 28 || $rc -eq 18 || -z $tmpresult ]];then
+hbomax[ustatus]="${smedia[bad]}"
+hbomax[uregion]="${smedia[nodata]}"
+hbomax[utype]="${smedia[nodata]}"
+return
+fi
+final_url=$(printf '%s\n' "$tmpresult"|tail -n 1|tr -d '\r')
+http_code=$(printf '%s\n' "$tmpresult"|tail -n 2|head -n 1|tr -d '\r')
+payload=$(printf '%s\n' "$tmpresult"|sed '$d'|sed '$d')
+if [[ -z $http_code || $http_code == "000" ]];then
+hbomax[ustatus]="${smedia[bad]}"
+hbomax[uregion]="${smedia[nodata]}"
+hbomax[utype]="${smedia[nodata]}"
+return
+fi
+final_host="${final_url#*://}"
+final_host="${final_host%%/*}"
+final_host="${final_host%%\?*}"
+final_host="${final_host%%:*}"
+final_host="${final_host,,}"
+if [[ ! $final_host =~ (^|\.)(max|hbomax)\.com$ ]];then
+hbomax[ustatus]="${smedia[bad]}"
+hbomax[uregion]="${smedia[nodata]}"
+hbomax[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code == "429" ]];then
+hbomax[ustatus]="${smedia[limited]}"
+hbomax[uregion]="${smedia[nodata]}"
+hbomax[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code =~ ^5[0-9]{2}$ ]];then
+hbomax[ustatus]="${smedia[bad]}"
+hbomax[uregion]="${smedia[nodata]}"
+hbomax[utype]="${smedia[nodata]}"
+return
+fi
+local payload_lc="${payload,,}"
+if [[ $http_code == "403" || $http_code == "451" || ${final_url,,} == *"geo-availability"* || $payload_lc == *"geo-availability"* || $payload_lc == *"not available in your region"* || $payload_lc == *"isn't available in your region"* ]];then
 hbomax[ustatus]="${smedia[no]}"
 hbomax[uregion]="${smedia[nodata]}"
 hbomax[utype]="${smedia[nodata]}"
 return
 fi
 region=$(printf '%s\n' "$payload"|awk '{
-        if (match($0, /countryCode=[A-Z][A-Z]/)) {
-            print substr($0, RSTART + 12, 2)
+        if (match($0, /countryCode=[A-Za-z][A-Za-z]/)) {
+            print toupper(substr($0, RSTART + 12, 2))
+            exit
+        }
+        if (match($0, /"countryCode":"[A-Za-z][A-Za-z]"/)) {
+            print toupper(substr($0, RSTART + 15, 2))
             exit
         }
     }')
+[[ $region == "UK" ]]&&region="GB"
+[[ $region =~ ^[A-Z]{2}$ && ! $region =~ ^(XX|ZZ|EU|AP)$ ]]||region=""
 if [[ $http_code == "200" && -n $region ]];then
 hbomax[ustatus]="${smedia[yes]}"
 hbomax[uregion]="$(Format_Media_Region "$region")"
 hbomax[utype]="$resultunlocktype"
 else
-hbomax[ustatus]="${smedia[no]}"
+hbomax[ustatus]="${smedia[bad]}"
 hbomax[uregion]="${smedia[nodata]}"
 hbomax[utype]="${smedia[nodata]}"
 fi
@@ -2002,28 +2463,71 @@ return
 fi
 local checkunlockurl="www.iq.com"
 local result1=$(Check_DNS_1 "$checkunlockurl")
-local result3=$(Check_DNS_Wildcard "$checkunlockurl")
+local result3=$(Check_DNS_Wildcard "$checkunlockurl" "$1")
 local resultunlocktype=$(Get_Unlock_Type "$result1" "$result3")
-local tmpheaders="" region="" rc=0
-tmpheaders=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL -D - -o /dev/null --max-time 8 "https://www.iq.com/" 2>/dev/null)||rc=$?
+local tmpresult="" tmpheaders="" http_code="" region="" rc=0
+tmpresult=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL -D - -o /dev/null --max-time 8 -w "\n%{http_code}" "https://www.iq.com/" 2>/dev/null)||rc=$?
+if [[ $1 == "6" && $rc -eq 6 ]];then
+iqiyi[ustatus]="${smedia[noipv6]}"
+iqiyi[uregion]="${smedia[nodata]}"
+iqiyi[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $rc -eq 28 || $rc -eq 18 || -z $tmpresult ]];then
+iqiyi[ustatus]="${smedia[bad]}"
+iqiyi[uregion]="${smedia[nodata]}"
+iqiyi[utype]="${smedia[nodata]}"
+return
+fi
+http_code=$(printf '%s\n' "$tmpresult"|tail -n 1|tr -d '\r')
+tmpheaders=$(printf '%s\n' "$tmpresult"|sed '$d')
+if [[ -z $http_code || $http_code == "000" ]];then
+iqiyi[ustatus]="${smedia[bad]}"
+iqiyi[uregion]="${smedia[nodata]}"
+iqiyi[utype]="${smedia[nodata]}"
+return
+fi
 region=$(printf '%s\n' "$tmpheaders"|awk '{
-        if (match($0, /mod=[A-Za-z]+/)) {
-            val = toupper(substr($0, RSTART + 4, RLENGTH - 4))
-            if (val == "NTW") val = "TW"
-            print val
-            exit
+        line = $0
+        while (match(line, /mod=[A-Za-z]+/)) {
+            val = toupper(substr(line, RSTART + 4, RLENGTH - 4))
+            line = substr(line, RSTART + RLENGTH)
         }
+    } END {
+        if (val == "NTW") val = "TW"
+        if (val == "UK") val = "GB"
+        if (val != "" && val != "XX" && val != "ZZ") print val
     }')
-if [[ -n $region ]];then
+if [[ $http_code == "429" ]];then
+iqiyi[ustatus]="${smedia[limited]}"
+iqiyi[uregion]="$(Format_Media_Region "$region")"
+iqiyi[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code =~ ^5[0-9]{2}$ ]];then
+iqiyi[ustatus]="${smedia[bad]}"
+iqiyi[uregion]="${smedia[nodata]}"
+iqiyi[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $region == "CN" ]];then
+iqiyi[ustatus]="${smedia[cn]}"
+iqiyi[uregion]="$(Format_Media_Region "CN" "red")"
+iqiyi[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code == "403" || $http_code == "451" ]];then
+iqiyi[ustatus]="${smedia[no]}"
+iqiyi[uregion]="${smedia[nodata]}"
+iqiyi[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code == "200" && -n $region ]];then
 iqiyi[ustatus]="${smedia[yes]}"
 iqiyi[uregion]="$(Format_Media_Region "$region")"
 iqiyi[utype]="$resultunlocktype"
 else
-if [[ $1 == "6" ]];then
-iqiyi[ustatus]="${smedia[noipv6]}"
-else
 iqiyi[ustatus]="${smedia[bad]}"
-fi
 iqiyi[uregion]="${smedia[nodata]}"
 iqiyi[utype]="${smedia[nodata]}"
 fi
@@ -2042,16 +2546,27 @@ claude[utype]="${smedia[nodata]}"
 return
 fi
 local result1=$(Check_DNS_1 "claude.ai")
-local result2=$(Check_DNS_Wildcard "claude.ai")
+local result2=$(Check_DNS_Wildcard "claude.ai" "$1")
 local result3=$(Check_DNS_1 "api.anthropic.com")
-local result4=$(Check_DNS_Wildcard "api.anthropic.com")
+local result4=$(Check_DNS_Wildcard "api.anthropic.com" "$1")
 local resultunlocktype=$(Get_Unlock_Type "$result1" "$result2" "$result3" "$result4")
-local tmpresult="" http_code="" body="" final_url="" countryCode=""
-tmpresult=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sS --max-time 8 -w "\n%{http_code}" "https://api.anthropic.com/v1/messages" 2>/dev/null||true)
+local tmpresult="" http_code="" body="" body_lc="" final_url="" countryCode="" rc=0
+tmpresult=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sS --max-time 8 -w "\n%{http_code}" "https://api.anthropic.com/v1/messages" 2>/dev/null)||rc=$?
+if [[ $1 == "6" && $rc -eq 6 ]];then
+claude[ustatus]="${smedia[noipv6]}"
+claude[uregion]="${smedia[nodata]}"
+claude[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $rc -ne 28 && $rc -ne 18 && -n $tmpresult ]];then
 http_code=$(printf '%s\n' "$tmpresult"|tail -n 1|tr -d '\r')
 body=$(printf '%s\n' "$tmpresult"|sed '$d')
+body_lc="${body,,}"
+fi
 final_url=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL -o /dev/null --max-time 8 -w '%{url_effective}' "https://claude.ai/" 2>/dev/null||true)
-countryCode=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sS --max-time 6 "https://claude.ai/cdn-cgi/trace" 2>/dev/null|awk -F= '/^loc=/ {gsub(/\r/, "", $2); print $2; exit}')
+countryCode=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sS --max-time 6 "https://claude.ai/cdn-cgi/trace" 2>/dev/null|awk -F= '/^loc=/ {gsub(/\r/, "", $2); print toupper($2); exit}')
+[[ $countryCode == "UK" ]]&&countryCode="GB"
+[[ $countryCode =~ ^[A-Z]{2}$ && ! $countryCode =~ ^(XX|ZZ|T1|EU|AP)$ ]]||countryCode=""
 if [[ (-z $http_code || $http_code == "000") && -z $countryCode ]];then
 claude[ustatus]="${smedia[bad]}"
 claude[uregion]="${smedia[nodata]}"
@@ -2064,20 +2579,52 @@ claude[uregion]="$(Format_Media_Region "CN" "red")"
 claude[utype]="${smedia[nodata]}"
 return
 fi
-if [[ $final_url == *"app-unavailable-in-region"* ]]||[[ $http_code == "403" && $body == *"forbidden"* ]]||[[ $countryCode =~ ^(HK|MO|RU|BY|IR|KP|SY|CU)$ ]];then
+if [[ $final_url == *"app-unavailable-in-region"* ]]||[[ $countryCode =~ ^(HK|MO|RU|BY|IR|KP|SY|CU)$ ]];then
 claude[ustatus]="${smedia[no]}"
 claude[uregion]="$(Format_Media_Region "$countryCode" "red")"
 claude[utype]="${smedia[nodata]}"
 return
 fi
-case "$http_code" in
-400|401|405)claude[ustatus]="${smedia[yes]}"
+if [[ $http_code == "429" ]];then
+claude[ustatus]="${smedia[limited]}"
 claude[uregion]="$(Format_Media_Region "$countryCode")"
 claude[utype]="$resultunlocktype"
-;;
-403)claude[ustatus]="${smedia[no]}"
+return
+fi
+if [[ $http_code == "403" || $http_code == "503" ]]&&[[ $body_lc == *"just a moment..."* || $body_lc == *"__cf_chl_"* || $body_lc == *"/cdn-cgi/challenge-platform/"* ]];then
+claude[ustatus]="${smedia[captcha]}"
+claude[uregion]="$(Format_Media_Region "$countryCode")"
+claude[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code == "403" || $http_code == "451" ]];then
+claude[ustatus]="${smedia[no]}"
 claude[uregion]="$(Format_Media_Region "$countryCode" "red")"
 claude[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code =~ ^5[0-9]{2}$ ]];then
+claude[ustatus]="${smedia[bad]}"
+claude[uregion]="${smedia[nodata]}"
+claude[utype]="${smedia[nodata]}"
+return
+fi
+case "$http_code" in
+400|401|405)if
+printf '%s' "$body"|jq -e '
+                type == "object" and
+                (.type == "error" or (.error | type == "object")) and
+                ((.error.type // "") | test("^(invalid_request_error|authentication_error|not_found_error|method_not_allowed)$"))
+            ' >/dev/null 2>&1
+then
+claude[ustatus]="${smedia[yes]}"
+claude[uregion]="$(Format_Media_Region "$countryCode")"
+claude[utype]="$resultunlocktype"
+else
+claude[ustatus]="${smedia[bad]}"
+claude[uregion]="${smedia[nodata]}"
+claude[utype]="${smedia[nodata]}"
+fi
 ;;
 *)claude[ustatus]="${smedia[bad]}"
 claude[uregion]="${smedia[nodata]}"
@@ -2099,71 +2646,118 @@ return
 fi
 local checkunlockurl="gemini.google.com"
 local result1=$(Check_DNS_1 "$checkunlockurl")
-local result3=$(Check_DNS_Wildcard "$checkunlockurl")
+local result3=$(Check_DNS_Wildcard "$checkunlockurl" "$1")
 local resultunlocktype=$(Get_Unlock_Type "$result1" "$result3")
-local gcookie="CONSENT=YES+cb.20220301-11-p0.en+FX+700"
-local rpc_resp="" page_resp="" page_body="" http_code="" final_url=""
+local gcookie="CONSENT=YES+cb.20220301-11-p0.en+FX+700; SOCS=CAISHAgBEhJnd3NfMjAyNDA1MTUtMF9SQzIaAmVuIAEaBgiAo_2xBg"
+local rpc_resp="" rpc_code="" rpc_body="" page_resp="" page_body="" http_code="" final_url="" final_host=""
 local geo_text="" iso3_code="" countryCode=""
+local rpc_rc=0 page_rc=0 has_rpc=0 has_app=0 is_login_or_consent=0
 rpc_resp=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sS --max-time 10 \
 -H "Accept-Language: en-US,en;q=0.9" -b "$gcookie" \
 --data-urlencode 'f.req=[[["K4WWud","[[0],[\"en-US\"]]",null,"generic"]]]' \
-"https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=K4WWud&hl=en" 2>/dev/null||true)
-page_resp=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --max-time 10 \
+-w "\n%{http_code}" \
+"https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=K4WWud&hl=en" 2>/dev/null)||rpc_rc=$?
+page_resp=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --compressed --max-time 10 \
 -H "Accept-Language: en-US,en;q=0.9" -b "$gcookie" \
 -w "\n%{http_code}\n%{url_effective}" \
-"https://gemini.google.com/app?hl=en" 2>/dev/null||true)
-if [[ -n $rpc_resp ]];then
-local rpc_line
-rpc_line=$(printf '%s\n' "$rpc_resp"|grep -m 1 '"K4WWud"'||true)
-if [[ -n $rpc_line ]];then
-geo_text=$(printf '%s' "$rpc_line"|jq -r '.[] | select(.[0]=="wrb.fr" and .[1]=="K4WWud") | .[2] | fromjson | .[0][0] // empty' 2>/dev/null|head -n 1||true)
+"https://gemini.google.com/app?hl=en" 2>/dev/null)||page_rc=$?
+if [[ $1 == "6" && $page_rc -eq 6 && ($rpc_rc -eq 6 || -z $rpc_resp) ]];then
+gemini[ustatus]="${smedia[noipv6]}"
+gemini[uregion]="${smedia[nodata]}"
+gemini[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $rpc_rc -ne 28 && $rpc_rc -ne 18 && -n $rpc_resp ]];then
+rpc_code=$(printf '%s\n' "$rpc_resp"|tail -n 1|tr -d '\r')
+rpc_body=$(printf '%s\n' "$rpc_resp"|sed '$d')
+if [[ $rpc_code == "200" && -n $rpc_body ]];then
+local rpc_line=""
+rpc_line=$(printf '%s\n' "$rpc_body"|grep -m 1 '"K4WWud"'||true)
+if [[ -n $rpc_line ]]&&printf '%s' "$rpc_line"|jq -e 'type == "array" and any(.[]; type == "array" and .[0] == "wrb.fr" and .[1] == "K4WWud")' >/dev/null 2>&1;then
+has_rpc=1
+geo_text=$(printf '%s' "$rpc_line"|jq -r '.[] | select(type == "array" and .[0] == "wrb.fr" and .[1] == "K4WWud") | .[2] | fromjson | .[0][0] // empty' 2>/dev/null|head -n 1||true)
 [[ -z $geo_text ]]&&geo_text=$(printf '%s\n' "$rpc_line"|sed -n 's/.*\[\[\\"\([^\\"]*\)\\",\\"SWML_DESCRIPTION.*/\1/p'|head -n 1||true)
 fi
 fi
-if [[ -n $page_resp ]];then
+fi
+if [[ $page_rc -ne 28 && $page_rc -ne 18 && -n $page_resp ]];then
 final_url=$(printf '%s\n' "$page_resp"|tail -n 1|tr -d '\r')
 http_code=$(printf '%s\n' "$page_resp"|tail -n 2|head -n 1|tr -d '\r')
 page_body=$(printf '%s\n' "$page_resp"|sed '$d'|sed '$d')
+final_host="${final_url#*://}"
+final_host="${final_host%%/*}"
+final_host="${final_host%%\?*}"
+final_host="${final_host%%:*}"
+final_host="${final_host,,}"
+local url_lc="${final_url,,}"
+local page_lc="${page_body,,}"
+local title_re='<title>[^<]*(sign in|before you continue)'
+if [[ $url_lc =~ (consent\.google\.|accounts\.google\.|/servicelogin) ]]||[[ $page_lc =~ $title_re ]];then
+is_login_or_consent=1
+fi
+if [[ $http_code == "200" && $final_host =~ (^|\.)google\.com$ && $is_login_or_consent -eq 0 && $page_body == *"BardChatUi"* ]];then
+has_app=1
+fi
+if [[ $http_code == "200" ]];then
 iso3_code=$(printf '%s\n' "$page_body"|awk '{
-            if (match($0, /,2,1,200,"[A-Z][A-Z][A-Z]"/)) {
-                print substr($0, RSTART + 10, 3)
-                exit
-            }
-        }')
+                if (match($0, /,2,1,200,"[A-Z][A-Z][A-Z]"/)) {
+                    print substr($0, RSTART + 10, 3)
+                    exit
+                }
+            }')
+fi
 fi
 [[ -n $geo_text ]]&&countryCode=$(Resolve_Country_ISO2 "$geo_text")
 [[ -z $countryCode && -n $iso3_code ]]&&countryCode=$(Resolve_ISO3_To_ISO2 "$iso3_code")
-if [[ -z $geo_text && -z $countryCode ]];then
-local search_html search_loc
-search_html=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --max-time 6 \
+countryCode="${countryCode^^}"
+[[ $countryCode == "UK" ]]&&countryCode="GB"
+[[ $countryCode =~ ^[A-Z]{2}$ && ! $countryCode =~ ^(XX|ZZ|EU|AP)$ ]]||countryCode=""
+if [[ -z $countryCode && ($has_rpc -eq 1 || $has_app -eq 1) ]];then
+local search_html="" search_loc=""
+search_html=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --compressed --max-time 6 \
 -H "Accept-Language: en-US,en;q=0.9" -b "$gcookie" \
 "https://www.google.com/?hl=en" 2>/dev/null||true)
 search_loc=$(printf '%s\n' "$search_html"|sed -n 's/.*class="[^"]*O3yKUb[^"]*"[^>]*>[[:space:]]*\([^<]*\)[[:space:]]*<.*/\1/p'|head -n 1||true)
 if [[ -n $search_loc ]];then
-geo_text="$search_loc"
-countryCode=$(Resolve_Country_ISO2 "$geo_text")
+countryCode=$(Resolve_Country_ISO2 "$search_loc")
+countryCode="${countryCode^^}"
+[[ $countryCode == "UK" ]]&&countryCode="GB"
+[[ $countryCode =~ ^[A-Z]{2}$ && ! $countryCode =~ ^(XX|ZZ|EU|AP)$ ]]||countryCode=""
 fi
 fi
-geo_text=$(printf '%s' "$geo_text"|tr -d '\r\n'|sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
-if [[ -z $geo_text && -z $countryCode && (-z $http_code || $http_code == "000") ]];then
+if [[ $has_rpc -eq 0 && $has_app -eq 0 && (-z $http_code || $http_code == "000") && (-z $rpc_code || $rpc_code == "000") ]];then
 gemini[ustatus]="${smedia[bad]}"
 gemini[uregion]="${smedia[nodata]}"
 gemini[utype]="${smedia[nodata]}"
 return
 fi
-if [[ $countryCode == "CN" || $final_url == *"google.cn"* ]];then
+local final_url_lc="${final_url,,}"
+local page_body_lc="${page_body,,}"
+if [[ $countryCode == "CN" || $final_url_lc == *"google.cn"* ]];then
 gemini[ustatus]="${smedia[cn]}"
 gemini[uregion]="$(Format_Media_Region "CN" "red")"
 gemini[utype]="${smedia[nodata]}"
-elif [[ $final_url == *"google.com/sorry"* || $rpc_resp == *"google.com/sorry"* || $http_code == "429" ]];then
+elif [[ $final_url_lc == *"google.com/sorry"* || ${rpc_body,,} == *"google.com/sorry"* || $page_body_lc == *"google.com/sorry"* || $page_body_lc == *"unusual traffic from your computer network"* ]]||[[ $has_app -eq 0 && ($page_body_lc == *"class=\"g-recaptcha\""* || $page_body_lc == *"id=\"captcha-form\""*) ]];then
 gemini[ustatus]="${smedia[captcha]}"
 gemini[uregion]="$(Format_Media_Region "$countryCode")"
 gemini[utype]="${smedia[nodata]}"
-elif [[ $final_url =~ (/faq|unavailable|support\.google\.com) || $http_code =~ ^(403|451)$ || $countryCode =~ ^(HK|MO|RU|BY|IR|KP|SY|CU)$ ]];then
+elif [[ $http_code == "429" || $rpc_code == "429" ]];then
+gemini[ustatus]="${smedia[limited]}"
+gemini[uregion]="$(Format_Media_Region "$countryCode")"
+gemini[utype]="${smedia[nodata]}"
+elif [[ $final_url_lc =~ (/faq|unavailable|support\.google\.com) || $http_code =~ ^(403|451)$ || $countryCode =~ ^(HK|MO|RU|BY|IR|KP|SY|CU)$ ]]||[[ $page_body_lc == *"gemini isn't currently supported in your"* || $page_body_lc == *"gemini is not currently supported in your"* ]];then
 gemini[ustatus]="${smedia[no]}"
 gemini[uregion]="$(Format_Media_Region "$countryCode" "red")"
 gemini[utype]="${smedia[nodata]}"
-elif [[ -n $geo_text || -n $countryCode || $http_code == "200" ]];then
+elif [[ $http_code =~ ^5[0-9]{2}$ && $has_rpc -eq 0 ]];then
+gemini[ustatus]="${smedia[bad]}"
+gemini[uregion]="${smedia[nodata]}"
+gemini[utype]="${smedia[nodata]}"
+elif [[ -n $final_host && ! $final_host =~ (^|\.)google\.com$ ]];then
+gemini[ustatus]="${smedia[bad]}"
+gemini[uregion]="${smedia[nodata]}"
+gemini[utype]="${smedia[nodata]}"
+elif [[ $has_app -eq 1 || ($has_rpc -eq 1 && $is_login_or_consent -eq 0) ]];then
 gemini[ustatus]="${smedia[yes]}"
 gemini[uregion]="$(Format_Media_Region "$countryCode")"
 gemini[utype]="$resultunlocktype"
@@ -2188,40 +2782,77 @@ return
 fi
 local checkunlockurl="www.meta.ai"
 local result1=$(Check_DNS_1 "$checkunlockurl")
-local result3=$(Check_DNS_Wildcard "$checkunlockurl")
+local result3=$(Check_DNS_Wildcard "$checkunlockurl" "$1")
 local resultunlocktype=$(Get_Unlock_Type "$result1" "$result3")
-local tmpresult="" http_code="" page_body="" ig_html="" countryCode="" allowed_flag=""
-tmpresult=$(curl $CurlARG -$1 -sSL --max-time 10 -A "Twitterbot/1.0" \
+local tmpresult="" http_code="" page_body="" page_rc=0
+local gql_resp="" gql_code="" gql_body="" gql_rc=0 gql_state="" gql_tos=""
+local allowed_flag="" block_reason="" tos_cc="" ssr_geo_blocked=0
+local fb_html="" fb_user_cc="" fb_default_cc="" countryCode=""
+tmpresult=$(curl $CurlARG -$1 -sSL --compressed --max-time 10 -A "Twitterbot/1.0" \
 -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" \
 -H "Accept-Language: en-US,en;q=0.9" \
--w "\n%{http_code}" "https://www.meta.ai/" 2>/dev/null||true)
-ig_html=$(curl $CurlARG -$1 -sSL --max-time 10 \
--A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36" \
--H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" \
--H "Accept-Language: en-US,en;q=0.9" \
--H 'Sec-CH-UA: "Google Chrome";v="136", "Chromium";v="136", "Not.A/Brand";v="99"' \
--H "Sec-CH-UA-Mobile: ?0" -H 'Sec-CH-UA-Platform: "Windows"' \
--H "Sec-Fetch-Dest: document" -H "Sec-Fetch-Mode: navigate" -H "Sec-Fetch-Site: none" \
-"https://www.instagram.com/" 2>/dev/null||true)
-if [[ -n $ig_html ]];then
-countryCode=$(printf '%s\n' "$ig_html"|awk '{
-            if (match($0, /"PolarisSiteData",\[\],[{]"country_code":"[A-Z][A-Z]"/)) {
-                print substr($0, RSTART + RLENGTH - 3, 2)
-                exit
-            }
-        }')
-if [[ -z $countryCode ]];then
-countryCode=$(printf '%s\n' "$ig_html"|awk '{
-                if (match($0, /"country_code":"[A-Z][A-Z]"/)) {
-                    print substr($0, RSTART + RLENGTH - 3, 2)
-                    exit
-                }
-            }')
+-w "\n%{http_code}" "https://www.meta.ai/" 2>/dev/null)||page_rc=$?
+if [[ $1 == "6" && $page_rc -eq 6 ]];then
+metaai[ustatus]="${smedia[noipv6]}"
+metaai[uregion]="${smedia[nodata]}"
+metaai[utype]="${smedia[nodata]}"
+return
 fi
-fi
-if [[ -n $tmpresult ]];then
+if [[ $page_rc -ne 28 && $page_rc -ne 18 && -n $tmpresult ]];then
 http_code=$(printf '%s\n' "$tmpresult"|tail -n 1|tr -d '\r')
 page_body=$(printf '%s\n' "$tmpresult"|sed '$d')
+fi
+local gql_doc_id="d5ff0463f8b75bb1fef52160099fcd8c"
+if [[ -n $page_body && $page_body == *"EctoLoggedOutSettingsMenuQuery"* ]];then
+local parsed_id=""
+parsed_id=$(printf '%s\n' "$page_body"|awk '{
+            pos = index($0, "EctoLoggedOutSettingsMenuQuery")
+            if (pos > 0) {
+                start = pos - 240
+                if (start < 1) start = 1
+                win = substr($0, start, 480)
+                while (match(win, /(queryId|doc_id|id)\\?"?:\\?"?[0-9a-f]+/)) {
+                    seg = substr(win, RSTART, RLENGTH)
+                    sub(/.*:/, "", seg)
+                    gsub(/\\|"/, "", seg)
+                    if (length(seg) == 32) {
+                        print seg
+                        exit
+                    }
+                    win = substr(win, RSTART + RLENGTH)
+                }
+            }
+        }')
+[[ -n $parsed_id ]]&&gql_doc_id="$parsed_id"
+fi
+gql_resp=$(curl $CurlARG -$1 -sS --compressed --max-time 10 -X POST \
+--user-agent "$UA_Browser" \
+-H "Content-Type: application/json" \
+-H "Origin: https://www.meta.ai" \
+-H "Referer: https://www.meta.ai/" \
+-H "Accept: */*" \
+-H "Accept-Language: en-US,en;q=0.9" \
+-d "{\"operationName\":\"EctoLoggedOutSettingsMenuQuery\",\"doc_id\":\"$gql_doc_id\",\"variables\":{}}" \
+-w "\n%{http_code}" "https://www.meta.ai/api/graphql" 2>/dev/null)||gql_rc=$?
+if [[ $gql_rc -ne 28 && $gql_rc -ne 18 && -n $gql_resp ]];then
+gql_code=$(printf '%s\n' "$gql_resp"|tail -n 1|tr -d '\r')
+gql_body=$(printf '%s\n' "$gql_resp"|sed '$d')
+if [[ $gql_code == "200" && -n $gql_body ]]&&printf '%s' "$gql_body"|jq -e 'type == "object"' >/dev/null 2>&1;then
+local gql_lc="${gql_body,,}"
+local gql_viewer_type="" gql_allowed="" gql_reason="" gql_has_err="0"
+gql_viewer_type=$(printf '%s' "$gql_body"|jq -r '.data.viewer.__typename // empty' 2>/dev/null||true)
+gql_tos=$(printf '%s' "$gql_body"|jq -r '.data.viewer.tosRegion // empty' 2>/dev/null|tr '[:lower:]' '[:upper:]')
+gql_allowed=$(printf '%s' "$gql_body"|jq -r 'if (.data.viewer | type == "object") and (.data.viewer | has("isAllowed")) then (.data.viewer.isAllowed | tostring) else "" end' 2>/dev/null||true)
+gql_reason=$(printf '%s' "$gql_body"|jq -r '.data.viewer.blockReason // empty' 2>/dev/null|tr '[:lower:]' '[:upper:]')
+gql_has_err=$(printf '%s' "$gql_body"|jq -r 'if (.errors | type == "array") and (.errors | length > 0) then "1" else "0" end' 2>/dev/null||echo 0)
+if [[ $gql_lc == *"geo_restricted"* || $gql_lc == *"geo_blocked"* || $gql_lc == *"country_blocked"* || $gql_lc == *"region_blocked"* || $gql_lc == *"not_available_in_country"* ]];then
+gql_state="block"
+elif [[ $gql_allowed == "false" && ! $gql_reason =~ ^(LOGIN_REQUIRED|AUTH_REQUIRED|UNAUTHENTICATED)$ ]];then
+gql_state="block"
+elif [[ -n $gql_viewer_type && $gql_has_err == "0" ]];then
+gql_state="allow"
+fi
+fi
 fi
 if [[ -n $page_body ]];then
 allowed_flag=$(printf '%s\n' "$page_body"|awk '{
@@ -2232,17 +2863,140 @@ allowed_flag=$(printf '%s\n' "$page_body"|awk '{
                 exit
             }
         }')
-if [[ -z $countryCode ]];then
-local tos_cc
+block_reason=$(printf '%s\n' "$page_body"|awk '{
+            if (match($0, /\\?"blockReason\\?":\\?"[A-Za-z0-9_]+\\?"/)) {
+                seg = substr($0, RSTART, RLENGTH)
+                gsub(/\\|"/, "", seg)
+                sub(/.*:/, "", seg)
+                print toupper(seg)
+                exit
+            }
+        }')
 tos_cc=$(printf '%s\n' "$page_body"|awk '{
-                if (match($0, /\\"isAllowed\\":[^,]*,\\"blockReason\\":[^,]*,\\"tosRegion\\":\\"[A-Z][A-Z]\\"/)) {
-                    print substr($0, RSTART + RLENGTH - 4, 2)
+            if (match($0, /\\?"tosRegion\\?":\\?"[A-Za-z][A-Za-z]\\?"/)) {
+                seg = substr($0, RSTART, RLENGTH)
+                gsub(/\\|"/, "", seg)
+                sub(/.*:/, "", seg)
+                print toupper(seg)
+                exit
+            }
+        }')
+if [[ $page_body == *"AbraGeoBlockedErrorRoot"* || ${page_body,,} == *"not yet available in your country"* ]];then
+ssr_geo_blocked=1
+elif [[ $allowed_flag == "false" && ! $block_reason =~ ^(LOGIN_REQUIRED|AUTH_REQUIRED|UNAUTHENTICATED)$ ]];then
+ssr_geo_blocked=1
+fi
+fi
+fb_html=$(curl $CurlARG -$1 -sSL --compressed --max-time 10 \
+-A "facebookexternalhit/1.1" \
+-H "Accept-Language: en-US,en;q=0.9" \
+"https://www.facebook.com/ads/library/" 2>/dev/null||true)
+if [[ -n $fb_html ]];then
+fb_user_cc=$(printf '%s\n' "$fb_html"|awk '{
+            pos = index($0, "AdsCurrentUser")
+            if (pos > 0) {
+                win = substr($0, pos, 500)
+                if (match(win, /\\?"country_?[Cc]ode\\?":\\?"[A-Za-z][A-Za-z]\\?"/)) {
+                    s = substr(win, RSTART, RLENGTH)
+                    gsub(/\\|"/, "", s)
+                    sub(/.*:/, "", s)
+                    print toupper(s)
+                    exit
+                }
+            }
+        }')
+fb_default_cc=$(printf '%s\n' "$fb_html"|awk '{
+            if (match($0, /\\?"defaultCountry\\?":\\?"[A-Za-z][A-Za-z]\\?"/)) {
+                s = substr($0, RSTART, RLENGTH)
+                gsub(/\\|"/, "", s)
+                sub(/.*:/, "", s)
+                print toupper(s)
+                exit
+            }
+        }')
+fi
+if [[ -z $fb_user_cc && -z $fb_default_cc ]];then
+local ig_html=""
+ig_html=$(curl $CurlARG -$1 -sSL --compressed --max-time 8 \
+--user-agent "$UA_Browser" \
+-H "Accept-Language: en-US,en;q=0.9" \
+"https://www.instagram.com/" 2>/dev/null||true)
+if [[ -n $ig_html ]];then
+fb_user_cc=$(printf '%s\n' "$ig_html"|awk '{
+                if (match($0, /"PolarisSiteData",\[\],[{]"country_code":"[A-Za-z][A-Za-z]"/)) {
+                    print toupper(substr($0, RSTART + RLENGTH - 3, 2))
                     exit
                 }
             }')
-[[ $tos_cc == "UK" ]]&&tos_cc="GB"
-[[ -n $tos_cc && $tos_cc != "EU" ]]&&countryCode="$tos_cc"
 fi
+fi
+local cc_var
+for cc_var in fb_user_cc fb_default_cc gql_tos tos_cc;do
+local cc_val="${!cc_var}"
+cc_val="${cc_val^^}"
+[[ $cc_val == "UK" ]]&&cc_val="GB"
+[[ $cc_val =~ ^[A-Z]{2}$ && ! $cc_val =~ ^(XX|ZZ|EU|AP)$ ]]||cc_val=""
+printf -v "$cc_var" '%s' "$cc_val"
+done
+local is_blocked_signal=0
+if [[ $gql_state == "block" || $ssr_geo_blocked -eq 1 || $http_code =~ ^(403|451)$ || $gql_code == "451" ]];then
+is_blocked_signal=1
+fi
+if [[ $is_blocked_signal -eq 1 && $fb_default_cc =~ ^(CN|HK|MO|RU|BY|IR|KP|SY|CU|MM)$ ]];then
+countryCode="$fb_default_cc"
+elif [[ -n $fb_user_cc ]];then
+countryCode="$fb_user_cc"
+elif [[ -n $fb_default_cc ]];then
+countryCode="$fb_default_cc"
+elif [[ -n $gql_tos ]];then
+countryCode="$gql_tos"
+elif [[ -n $tos_cc ]];then
+countryCode="$tos_cc"
+fi
+if [[ $gql_state == "block" ]];then
+if [[ $countryCode == "CN" ]];then
+metaai[ustatus]="${smedia[cn]}"
+metaai[uregion]="$(Format_Media_Region "CN" "red")"
+else
+metaai[ustatus]="${smedia[no]}"
+metaai[uregion]="$(Format_Media_Region "$countryCode" "red")"
+fi
+metaai[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $gql_state == "allow" ]];then
+metaai[ustatus]="${smedia[yes]}"
+metaai[uregion]="$(Format_Media_Region "$countryCode")"
+metaai[utype]="$resultunlocktype"
+return
+fi
+if [[ $ssr_geo_blocked -eq 1 ]];then
+if [[ $countryCode == "CN" ]];then
+metaai[ustatus]="${smedia[cn]}"
+metaai[uregion]="$(Format_Media_Region "CN" "red")"
+else
+metaai[ustatus]="${smedia[no]}"
+metaai[uregion]="$(Format_Media_Region "$countryCode" "red")"
+fi
+metaai[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code == "429" || $gql_code == "429" ]];then
+metaai[ustatus]="${smedia[limited]}"
+metaai[uregion]="$(Format_Media_Region "$countryCode")"
+metaai[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code == "403" || $http_code == "451" || $gql_code == "451" ]];then
+if [[ $countryCode == "CN" ]];then
+metaai[ustatus]="${smedia[cn]}"
+metaai[uregion]="$(Format_Media_Region "CN" "red")"
+else
+metaai[ustatus]="${smedia[no]}"
+metaai[uregion]="$(Format_Media_Region "$countryCode" "red")"
+fi
+metaai[utype]="${smedia[nodata]}"
+return
 fi
 if [[ $countryCode == "CN" ]];then
 metaai[ustatus]="${smedia[cn]}"
@@ -2250,28 +3004,16 @@ metaai[uregion]="$(Format_Media_Region "CN" "red")"
 metaai[utype]="${smedia[nodata]}"
 return
 fi
-if [[ -z $http_code || $http_code == "000" ]];then
-metaai[ustatus]="${smedia[bad]}"
-metaai[uregion]="$(Format_Media_Region "$countryCode")"
+if [[ $countryCode =~ ^(MO|RU|BY|IR|KP|SY|CU|MM)$ ]];then
+metaai[ustatus]="${smedia[no]}"
+metaai[uregion]="$(Format_Media_Region "$countryCode" "red")"
 metaai[utype]="${smedia[nodata]}"
 return
 fi
-if [[ $countryCode =~ ^(HK|MO|RU|BY|IR|KP|SY|CU)$ ]]||[[ $allowed_flag == "false" || $page_body == *"AbraGeoBlockedErrorRoot"* || ${page_body,,} == *"not yet available in your country"* ]];then
-metaai[ustatus]="${smedia[no]}"
-metaai[uregion]="$(Format_Media_Region "$countryCode" "red")"
-metaai[utype]="${smedia[nodata]}"
-elif [[ $allowed_flag == "true" ]]||[[ $http_code == "200" && ($page_body == *"KadabraRootContainer"* || $page_body == *"AbraRoot"*) ]];then
+if [[ $allowed_flag == "true" ]]||[[ $http_code == "200" && ($page_body == *"KadabraRootContainer"* || $page_body == *"AbraRoot"*) ]];then
 metaai[ustatus]="${smedia[yes]}"
 metaai[uregion]="$(Format_Media_Region "$countryCode")"
 metaai[utype]="$resultunlocktype"
-elif [[ $http_code == "403" || $http_code == "451" ]];then
-metaai[ustatus]="${smedia[no]}"
-metaai[uregion]="$(Format_Media_Region "$countryCode" "red")"
-metaai[utype]="${smedia[nodata]}"
-elif [[ $http_code == "429" ]];then
-metaai[ustatus]="${smedia[limited]}"
-metaai[uregion]="$(Format_Media_Region "$countryCode")"
-metaai[utype]="${smedia[nodata]}"
 else
 metaai[ustatus]="${smedia[bad]}"
 metaai[uregion]="${smedia[nodata]}"
@@ -2292,13 +3034,26 @@ grok[utype]="${smedia[nodata]}"
 return
 fi
 local result1=$(Check_DNS_1 "grok.com")
-local result2=$(Check_DNS_Wildcard "grok.com")
+local result2=$(Check_DNS_Wildcard "grok.com" "$1")
 local result3=$(Check_DNS_1 "api.x.ai")
-local result4=$(Check_DNS_Wildcard "api.x.ai")
+local result4=$(Check_DNS_Wildcard "api.x.ai" "$1")
 local resultunlocktype=$(Get_Unlock_Type "$result1" "$result2" "$result3" "$result4")
-local http_code="" countryCode=""
-http_code=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sS -o /dev/null --max-time 8 -w '%{http_code}' "https://api.x.ai/v1/models" 2>/dev/null||true)
-countryCode=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sS --max-time 6 "https://grok.com/cdn-cgi/trace" 2>/dev/null|awk -F= '/^loc=/ {gsub(/\r/, "", $2); print $2; exit}')
+local tmpresult="" http_code="" body="" body_lc="" countryCode="" rc=0
+tmpresult=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sS --max-time 8 -w "\n%{http_code}" "https://api.x.ai/v1/models" 2>/dev/null)||rc=$?
+if [[ $1 == "6" && $rc -eq 6 ]];then
+grok[ustatus]="${smedia[noipv6]}"
+grok[uregion]="${smedia[nodata]}"
+grok[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $rc -ne 28 && $rc -ne 18 && -n $tmpresult ]];then
+http_code=$(printf '%s\n' "$tmpresult"|tail -n 1|tr -d '\r')
+body=$(printf '%s\n' "$tmpresult"|sed '$d')
+body_lc="${body,,}"
+fi
+countryCode=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sS --max-time 6 "https://grok.com/cdn-cgi/trace" 2>/dev/null|awk -F= '/^loc=/ {gsub(/\r/, "", $2); print toupper($2); exit}')
+[[ $countryCode == "UK" ]]&&countryCode="GB"
+[[ $countryCode =~ ^[A-Z]{2}$ && ! $countryCode =~ ^(XX|ZZ|T1|EU|AP)$ ]]||countryCode=""
 if [[ -z $http_code || $http_code == "000" ]];then
 grok[ustatus]="${smedia[bad]}"
 grok[uregion]="${smedia[nodata]}"
@@ -2311,20 +3066,64 @@ grok[uregion]="$(Format_Media_Region "CN" "red")"
 grok[utype]="${smedia[nodata]}"
 return
 fi
-if [[ $countryCode =~ ^(RU|BY|IR|KP|SY|CU)$ ]]||[[ $http_code == "403" ]];then
+if [[ $countryCode =~ ^(RU|BY|IR|KP|SY|CU)$ ]];then
 grok[ustatus]="${smedia[no]}"
 grok[uregion]="$(Format_Media_Region "$countryCode" "red")"
 grok[utype]="${smedia[nodata]}"
 return
 fi
+if [[ $http_code == "429" ]];then
+grok[ustatus]="${smedia[limited]}"
+grok[uregion]="$(Format_Media_Region "$countryCode")"
+grok[utype]="$resultunlocktype"
+return
+fi
+if [[ $http_code == "403" || $http_code == "503" ]]&&[[ $body_lc == *"just a moment..."* || $body_lc == *"__cf_chl_"* || $body_lc == *"/cdn-cgi/challenge-platform/"* ]];then
+grok[ustatus]="${smedia[captcha]}"
+grok[uregion]="$(Format_Media_Region "$countryCode")"
+grok[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code == "403" || $http_code == "451" ]];then
+grok[ustatus]="${smedia[no]}"
+grok[uregion]="$(Format_Media_Region "$countryCode" "red")"
+grok[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $http_code =~ ^5[0-9]{2}$ ]];then
+grok[ustatus]="${smedia[bad]}"
+grok[uregion]="${smedia[nodata]}"
+grok[utype]="${smedia[nodata]}"
+return
+fi
 case "$http_code" in
-200|400|401)grok[ustatus]="${smedia[yes]}"
+200)if
+printf '%s' "$body"|jq -e 'type == "object" and (.data | type == "array")' >/dev/null 2>&1
+then
+grok[ustatus]="${smedia[yes]}"
 grok[uregion]="$(Format_Media_Region "$countryCode")"
 grok[utype]="$resultunlocktype"
+else
+grok[ustatus]="${smedia[bad]}"
+grok[uregion]="${smedia[nodata]}"
+grok[utype]="${smedia[nodata]}"
+fi
 ;;
-*)grok[ustatus]="${smedia[limited]}"
+400|401)if
+printf '%s' "$body"|jq -e 'type == "object"' >/dev/null 2>&1&&[[ $body_lc =~ (api[[:space:]_-]?key|authorization|bearer|authentication|unauthorized|missing|header|token|credential) ]]&&[[ ! $body_lc =~ (unavailable|internal|gateway|timeout|invalid[[:space:]]+parameter|502|503|504) ]]
+then
+grok[ustatus]="${smedia[yes]}"
 grok[uregion]="$(Format_Media_Region "$countryCode")"
 grok[utype]="$resultunlocktype"
+else
+grok[ustatus]="${smedia[bad]}"
+grok[uregion]="${smedia[nodata]}"
+grok[utype]="${smedia[nodata]}"
+fi
+;;
+*)grok[ustatus]="${smedia[bad]}"
+grok[uregion]="${smedia[nodata]}"
+grok[utype]="${smedia[nodata]}"
 esac
 }
 function WebTest_Wikipedia(){
@@ -2342,47 +3141,89 @@ return
 fi
 local checkunlockurl="zh.wikipedia.org"
 local result1=$(Check_DNS_1 "$checkunlockurl")
-local result3=$(Check_DNS_Wildcard "$checkunlockurl")
+local result3=$(Check_DNS_Wildcard "$checkunlockurl" "$1")
 local resultunlocktype=$(Get_Unlock_Type "$result1" "$result3")
 local hdr_file=""
 hdr_file=$(mktemp 2>/dev/null||true)
 local resp="" edit_code="" tmpresult="" reg="" rc=0
 if [[ -n $hdr_file ]];then
-resp=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --max-time 10 -D "$hdr_file" -w "\n%{http_code}" 'https://zh.wikipedia.org/w/index.php?title=Wikipedia%3A%E6%B2%99%E7%9B%92&action=edit' 2>/dev/null)||rc=$?
+resp=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --compressed --max-time 10 -D "$hdr_file" -w "\n%{http_code}" 'https://zh.wikipedia.org/w/index.php?title=Wikipedia%3A%E6%B2%99%E7%9B%92&action=edit' 2>/dev/null)||rc=$?
 reg=$(grep -i '^set-cookie:' "$hdr_file" 2>/dev/null|grep -ioE 'GeoIP=[A-Za-z]{2}([:;]|$)'|head -n 1|cut -d= -f2|cut -c1-2|tr '[:lower:]' '[:upper:]'||true)
 rm -f "$hdr_file"
 else
-resp=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --max-time 10 -w "\n%{http_code}" 'https://zh.wikipedia.org/w/index.php?title=Wikipedia%3A%E6%B2%99%E7%9B%92&action=edit' 2>/dev/null)||rc=$?
+resp=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL --compressed --max-time 10 -w "\n%{http_code}" 'https://zh.wikipedia.org/w/index.php?title=Wikipedia%3A%E6%B2%99%E7%9B%92&action=edit' 2>/dev/null)||rc=$?
 fi
-[[ $reg == "XX" ]]&&reg=""
+[[ $reg == "UK" ]]&&reg="GB"
+[[ $reg =~ ^[A-Z]{2}$ && ! $reg =~ ^(XX|ZZ|EU|AP)$ ]]||reg=""
 if [[ $1 == "6" && $rc -eq 6 ]];then
 wikipedia[ustatus]="${smedia[noipv6]}"
 wikipedia[uregion]="${smedia[nodata]}"
 wikipedia[utype]="${smedia[nodata]}"
 return
 fi
-edit_code=$(printf '%s\n' "$resp"|tail -n 1|tr -d '\r')
-tmpresult=$(printf '%s\n' "$resp"|sed '$d')
-if [[ -z $edit_code || $edit_code == "000" ]];then
+if [[ $rc -eq 28 || $rc -eq 18 || -z $resp ]];then
 wikipedia[ustatus]="${smedia[bad]}"
 wikipedia[uregion]="$(Format_Media_Region "$reg")"
 wikipedia[utype]="${smedia[nodata]}"
 return
 fi
-local is_banned=""
-[[ -n $tmpresult ]]&&is_banned=$(printf '%s\n' "$tmpresult"|grep -i 'Banned'||true)
-if [[ $edit_code == "403" || ($edit_code == "200" && -n $is_banned) ]];then
-local home_hdr_file="" home_code=""
+edit_code=$(printf '%s\n' "$resp"|tail -n 1|tr -d '\r')
+tmpresult=$(printf '%s\n' "$resp"|sed '$d')
+if [[ -z $edit_code || $edit_code == "000" || $edit_code =~ ^5[0-9]{2}$ ]];then
+wikipedia[ustatus]="${smedia[bad]}"
+wikipedia[uregion]="$(Format_Media_Region "$reg")"
+wikipedia[utype]="${smedia[nodata]}"
+return
+fi
+if [[ $edit_code == "429" ]];then
+wikipedia[ustatus]="${smedia[limited]}"
+wikipedia[uregion]="$(Format_Media_Region "$reg")"
+wikipedia[utype]="${smedia[nodata]}"
+return
+fi
+local edit_blocked=0
+if [[ $edit_code == "403" ]];then
+edit_blocked=1
+elif [[ $edit_code == "200" ]];then
+if [[ -n $tmpresult ]]&&printf '%s\n' "$tmpresult"|grep -qi 'Banned';then
+edit_blocked=1
+elif [[ -n $IP ]];then
+local api_resp="" api_code="" api_body="" api_rc=0 blk_cnt=0
+api_resp=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL -G --max-time 8 \
+--data-urlencode "action=query" \
+--data-urlencode "list=blocks|globalblocks" \
+--data-urlencode "bkip=$IP" \
+--data-urlencode "bgip=$IP" \
+--data-urlencode "format=json" \
+-w "\n%{http_code}" "https://zh.wikipedia.org/w/api.php" 2>/dev/null)||api_rc=$?
+if [[ $api_rc -ne 28 && $api_rc -ne 18 && -n $api_resp ]];then
+api_code=$(printf '%s\n' "$api_resp"|tail -n 1|tr -d '\r')
+api_body=$(printf '%s\n' "$api_resp"|sed '$d')
+if [[ $api_code == "200" ]]&&printf '%s' "$api_body"|jq -e '(.query.blocks | type == "array") and (.query.globalblocks | type == "array")' >/dev/null 2>&1;then
+blk_cnt=$(printf '%s' "$api_body"|jq -r '((.query.blocks | length) + (.query.globalblocks | length))' 2>/dev/null||echo 0)
+if [[ $blk_cnt =~ ^[0-9]+$ ]]&&((blk_cnt>0));then
+edit_blocked=1
+fi
+fi
+fi
+fi
+fi
+if [[ $edit_blocked -eq 1 ]];then
+local home_hdr_file="" home_code="" home_rc=0
 home_hdr_file=$(mktemp 2>/dev/null||true)
 if [[ -n $home_hdr_file ]];then
-home_code=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL -o /dev/null --max-time 10 -D "$home_hdr_file" -w '%{http_code}' 'https://zh.wikipedia.org/' 2>/dev/null||true)
+home_code=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL -o /dev/null --max-time 10 -D "$home_hdr_file" -w '%{http_code}' 'https://zh.wikipedia.org/' 2>/dev/null)||home_rc=$?
 if [[ -z $reg ]];then
 reg=$(grep -i '^set-cookie:' "$home_hdr_file" 2>/dev/null|grep -ioE 'GeoIP=[A-Za-z]{2}([:;]|$)'|head -n 1|cut -d= -f2|cut -c1-2|tr '[:lower:]' '[:upper:]'||true)
-[[ $reg == "XX" ]]&&reg=""
+[[ $reg == "UK" ]]&&reg="GB"
+[[ $reg =~ ^[A-Z]{2}$ && ! $reg =~ ^(XX|ZZ|EU|AP)$ ]]||reg=""
 fi
 rm -f "$home_hdr_file"
 else
-home_code=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL -o /dev/null --max-time 10 -w '%{http_code}' 'https://zh.wikipedia.org/' 2>/dev/null||true)
+home_code=$(curl $CurlARG -$1 --user-agent "$UA_Browser" -sSL -o /dev/null --max-time 10 -w '%{http_code}' 'https://zh.wikipedia.org/' 2>/dev/null)||home_rc=$?
+fi
+if [[ $home_rc -eq 28 || $home_rc -eq 18 ]];then
+home_code=""
 fi
 if [[ $home_code == "403" ]];then
 wikipedia[ustatus]="${smedia[no]}"
@@ -2670,9 +3511,9 @@ local p6=$6
 local tmplen
 local tmp
 if ((p2>=p4));then
-tmplen=$((49+15*(p2-p4)/(p5-p4)-p6))
+tmplen=$((49+15*(p2 - p4)/(p5 - p4)-p6))
 elif ((p2>=p3));then
-tmplen=$((33+16*(p2-p3)/(p4-p3)-p6))
+tmplen=$((33+16*(p2 - p3)/(p4 - p3)-p6))
 elif ((p2>=0));then
 tmplen=$((17+16*p2/p3-p6))
 else
@@ -2974,7 +3815,7 @@ local adCount=${#ads[@]}
 local -a indices=()
 for ((i=1; i<=adCount; i++));do indices+=("$i");done
 for ((i=adCount-1; i>0; i--));do
-local j=$((RANDOM%(i+1)))
+local j=$((RANDOM%(i + 1)))
 local tmp=${indices[i]}
 indices[i]=${indices[j]}
 indices[j]=$tmp
@@ -3022,7 +3863,7 @@ echo "${aad[0]}" 1>&2
 for ((i=1; i<=adCount; i++));do
 echo "${aad[$i]}" 1>&2
 done
-ADLines=$(((adCount+1)*12))
+ADLines=$(((adCount + 1)*12))
 fi
 }
 read_ref(){
@@ -3217,12 +4058,12 @@ media_updates+=".Media |= . * { Reddit: { Status: \"$(clean_ansi "${reddit[ustat
 media_updates+=".Media |= . * { Wikipedia: { Status: \"$(clean_ansi "${wikipedia[ustatus]:-null}")\" } } | "
 media_updates+=".Media |= . * { TikTok: { Region: \"$(clean_ansi "${tiktok[uregion]//[][]/}")\" } } | "
 media_updates+=".Media |= . * { DisneyPlus: { Region: \"$(clean_ansi "${disney[uregion]//[][]/}")\" } } | "
-media_updates+=".Media |= . * { Netflix: { Region: \"$(clean_ansi "${netflix[uregion]//[][]/}")\" } } | "
-media_updates+=".Media |= . * { Youtube: { Region: \"$(clean_ansi "${youtube[uregion]//[][]/}")\" } } | "
-media_updates+=".Media |= . * { AmazonPrimeVideo: { Region: \"$(clean_ansi "${amazon[uregion]//[][]/}")\" } } | "
+media_updates+=".Media |= . * { Netflix: { Region: \"$(clean_ansi "${netflix[uregion]}"|tr -d '[]')\" } } | "
+media_updates+=".Media |= . * { Youtube: { Region: \"$(clean_ansi "${youtube[uregion]}"|tr -d '[]')\" } } | "
+media_updates+=".Media |= . * { AmazonPrimeVideo: { Region: \"$(clean_ansi "${amazon[uregion]}"|tr -d '[]')\" } } | "
 media_updates+=".Media |= . * { HBOMax: { Region: \"$(clean_ansi "${hbomax[uregion]}"|tr -d '[]')\" } } | "
 media_updates+=".Media |= . * { iQiyi: { Region: \"$(clean_ansi "${iqiyi[uregion]}"|tr -d '[]')\" } } | "
-media_updates+=".Media |= . * { ChatGPT: { Region: \"$(clean_ansi "${chatgpt[uregion]//[][]/}")\" } } | "
+media_updates+=".Media |= . * { ChatGPT: { Region: \"$(clean_ansi "${chatgpt[uregion]}"|tr -d '[]')\" } } | "
 media_updates+=".Media |= . * { Claude: { Region: \"$(clean_ansi "${claude[uregion]}"|tr -d '[]')\" } } | "
 media_updates+=".Media |= . * { Gemini: { Region: \"$(clean_ansi "${gemini[uregion]}"|tr -d '[]')\" } } | "
 media_updates+=".Media |= . * { MetaAI: { Region: \"$(clean_ansi "${metaai[uregion]}"|tr -d '[]')\" } } | "
