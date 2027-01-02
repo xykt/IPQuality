@@ -9,7 +9,7 @@
 # strictly preserve all latest sponsor ANSI displays (content, styling, timing,
 # and dimensions) verbatim, and display the Original Project URL in all reports.
 # ==============================================================================
-script_version="v2027-01-01"
+script_version="v2027-01-02"
 check_bash(){
 if ((BASH_VERSINFO[0]<4));then
 echo "ERROR: Bash version is lower than 4.0!"
